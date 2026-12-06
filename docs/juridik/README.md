@@ -23,8 +23,10 @@ Skrivna 2026-11-18 utifrån specifikationen (kapitel 10 och 13) och det som fakt
      så att bara sammanfattningen sparas.
    - Export av en hel firma när avtalet upphör görs av Bojen på begäran med
      `pnpm db:export-firm --firma <slug> [fil.json]` (byggt 2026-12-06). Filen har kunder,
-     båtar, jobb, besök, rapporter, meddelanden och samtal, men inga koder. Radering av en
-     hel firma efter 90 dagar finns ännu inte som kommando.
+     båtar, jobb, besök, rapporter, meddelanden och samtal, men inga koder. Raderingen av
+     en hel firma görs med `pnpm --filter @bojen/worker erase-firm --firma <slug> --bekrafta
+     <slug>` (byggt 2026-12-06): filerna, alla firmans rader, personalens inloggningar och
+     datanyckeln tas bort. Kvar finns bara säkerhetskopiorna, som skrivs över inom 35 dagar.
 2. **Anthropic och lagring.**
    - Specifikationen lovar att inga transkriberingar lagras hos amerikanska underbiträden.
      Samtalstext går till Anthropic för att receptionisten ska kunna svara, och sms-svar,
