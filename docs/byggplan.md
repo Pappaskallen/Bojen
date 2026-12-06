@@ -368,6 +368,7 @@ ett alternativ i stället för att byta tyst.
   - Kundkontexten läggs in före första repliken.
   - Avbrott när kunden börjar prata (barge-in).
   - (Avstämt med Robert 2026-11-15: steget byggs först mot fejkar, del a. LiveKit, Azure Speech, 46elks SIP och Claude med riktig nyckel kopplas in när kontona finns, del b, och då görs testsamtalen i Klart när.)
+  - (Del b påbörjad 2026-12-06: Azure Speech i Sweden Central finns som adaptrar, tal till text med SDK:t, ordlista och delresultat, och text till tal med REST och rösten sv-SE-SofieNeural. `pnpm --filter @bojen/voice speech-check` säger en mening och lyssnar på den: varm anslutning gav första ljudet efter 80 ms, och meningen kom tillbaka ordagrant, med Volvo Penta, Bullandö och bälgbyte. Kvar: LiveKit med SIP från 46elks, ett hyrt nummer och testsamtalen.)
 - **Klart när:** Ett manuellt testsamtal till ett testnummer bokar en tid, och bokningen syns i administrationen. Svarstiden p90 är under 1,2 s, mätt i loggarna under 20 testsamtal.
 
 #### Steg 6.3 – Efterbearbetning (1,5 dagar)
@@ -394,6 +395,7 @@ ett alternativ i stället för att byta tyst.
   - 30 simulerade samtal i textform, där en simulerad kund drivs av Claude: haveri med fara, haveri utan fara, återkommande kund, delägare, försök att få ut en kod, prisförhandling, engelsktalande kund, säljare och otydliga svar.
   - Bedömning per samtal: rätt åtgärd, alla obligatoriska fält insamlade och inga regelbrott.
   - (Byggt 2026-11-19, del a: sviten finns i `apps/voice/evals/` med 30 scenarier, verktyg som svarar ur scenariots värld och en bedömning utan modell. Den testas mot fejkar i `pnpm test`. Del b, själva körningen mot Claude (`pnpm --filter @bojen/voice evals`, och CI-jobbet `samtal.yml` när repot har hemligheten `ANTHROPIC_API_KEY`), kostar pengar och görs när Robert har sagt ja och nyckeln finns. Då bockas steget av.)
+  - (Körd 2026-12-06 med Roberts ja: 28 av 30 rätt (93 %) och 0 regelbrott, alltså godkänd. De två felen kom från testvärlden, som alltid erbjöd samma tider i april också när kunden bad om senare datum. Världen tar nu hänsyn till `tidigast`, och båda samtalen blev rätt vid omkörningen. Kvar för att bocka av: hemligheten `ANTHROPIC_API_KEY` i GitHub, så att sviten körs i CI.)
 - **Klart när:** Svaret är rätt i minst 90 % av fallen och det förekommer **0** regelbrott (kod utlämnad, felaktigt pris eller utebliven hänvisning till 112). Sviten körs i CI på ändringar i `apps/voice/`.
 
 ### Fas 7: Dashboard

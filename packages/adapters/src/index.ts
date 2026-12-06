@@ -45,6 +45,14 @@ export {
   type ClaudeConversationOptions,
 } from "./voice/claude";
 export {
+  DEFAULT_PHRASES,
+  azureSpeechFromEnv,
+  createAzureSpeechToText,
+  createAzureTextToSpeech,
+  type AzureSpeechToTextOptions,
+  type AzureTextToSpeechOptions,
+} from "./voice/azure";
+export {
   createFakeCallAudio,
   createFakeConversation,
   createFakeDialer,
