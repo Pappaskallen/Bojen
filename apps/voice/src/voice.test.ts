@@ -282,6 +282,22 @@ describe("a call", () => {
     ]);
   });
 
+  it("asks “Något mer?” only once in an answer", async () => {
+    const audio = createFakeCallAudio();
+    await runCall({
+      audio,
+      stt: createFakeSpeechToText([{ text: "Skicka länken", final: true }], { delayMs: 20 }),
+      tts: createFakeTextToSpeech(),
+      agent: agent(
+        createFakeConversation([
+          text("Något mer? Länken är skickad. Något mer jag kan hjälpa till med?"),
+        ]),
+      ),
+      firstLine: "Hej.",
+    });
+    expect(audio.heard).toEqual(["Hej.", "Något mer?", "Länken är skickad."]);
+  });
+
   it("stops talking when the caller talks over it (barge-in)", async () => {
     const tts = createFakeTextToSpeech({ delayMs: 40 });
     const audio = createFakeCallAudio();

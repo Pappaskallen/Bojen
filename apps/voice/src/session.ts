@@ -119,7 +119,13 @@ export async function runCall(input: {
     let buffer = "";
     let speaking = Promise.resolve();
     let streamed = false;
+    let askedForMore = false;
     const speak = (sentence: string) => {
+      // The model sometimes asks "Något mer?" twice in one answer; say it once.
+      if (/^något mer\b/i.test(sentence)) {
+        if (askedForMore) return;
+        askedForMore = true;
+      }
       const sound = prepare(sentence, signal);
       speaking = speaking.then(() => (signal.aborted ? undefined : say(sound, signal, firstSound)));
     };
