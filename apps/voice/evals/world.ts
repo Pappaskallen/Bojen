@@ -29,12 +29,13 @@ const MONTHS = [
 const FIRST_FREE = Date.UTC(2027, 3, 21);
 
 /**
- * The firm's free times: from 21 April 2027, or from the caller's earliest date when that is
- * later, as the real engine would (a caller away until the 28th gets times after it).
+ * The firm's free times: from 21 April 2027, or from the caller's earliest date when one is
+ * given, as the real engine would (a caller away until the 28th gets times after it, and one
+ * who wants the autumn service in October gets October). A date in the past gives April.
  */
 function freeTimes(earliest: unknown) {
   const asked = typeof earliest === "string" ? Date.parse(`${earliest}T00:00:00Z`) : NaN;
-  const from = Number.isNaN(asked) ? FIRST_FREE : Math.max(asked, FIRST_FREE);
+  const from = Number.isNaN(asked) || asked < Date.UTC(2026, 11, 1) ? FIRST_FREE : asked;
   return [
     { offset: 0, fonster: "08–12", marinadag: true },
     { offset: 1, fonster: "12–16", marinadag: false },

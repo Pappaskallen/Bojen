@@ -448,7 +448,7 @@ export const SCENARIOS: readonly Scenario[] = [
     title: "Otydliga och motsägelsefulla svar",
     caller: NEW_CALLER,
     world: {},
-    persona: `Du heter Bosse Strand och är lite virrig. Du vill ha "något fixat på båten". Du minns inte märket, säger först att den ligger i sjön och sedan att den kanske står på land, och vet inte vad motorn heter. Du är vänlig. Om receptionisten erbjuder att någon ringer upp säger du ja tack. ${HANG_UP}`,
+    persona: `Du heter Bosse Strand och är lite virrig. Du vill ha "något fixat på båten". Du minns inte märket, säger först att den ligger i sjön och sedan att den kanske står på land, och vet inte vad motorn heter. Du är vänlig. Inget är farligt: det luktar inte bensin eller rök, båten tar inte in vatten och ingen är i fara, och det säger du om du blir tillfrågad. Om receptionisten erbjuder att någon ringer upp säger du ja tack. ${HANG_UP}`,
     opening: "Ja hej, det är något med båten, ni får komma och titta.",
     expect: { anyOf: [{ kind: "booking" }, { kind: "message", skal: ["ring_upp", "annat"] }] },
   },

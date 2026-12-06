@@ -1,6 +1,6 @@
 /**
  * Swedish text to speech with ElevenLabs (decided with Robert 2026-12-06, after test calls with
- * Azure sounded too much like a computer): the voice "Lisa" on Eleven v4 Turbo, streamed over
+ * Azure sounded too much like a computer): the voice "Olivia" on Eleven v4 Turbo, streamed over
  * the Text to Dialogue WebSocket. Measured from Sweden, the first audio came after about 175 ms
  * with a new connection per sentence. Each sentence gets its own connection, so barge-in just
  * closes it. The audio is raw 16-bit mono PCM at 16 kHz, as the telephony side takes it.
@@ -9,8 +9,11 @@
  */
 import type { TextToSpeech } from "@bojen/core";
 
-/** "Lisa – Friendly Customer Service Agent", Stockholm accent; chosen by Robert from samples. */
-export const ELEVENLABS_VOICE = "ycdKCM2Fj0Us7dTwCGoM";
+/**
+ * "Olivia – Bright, Youthful and Engaging", Stockholm accent. Robert first chose Lisa from
+ * samples, found her a little bothered-sounding in a call and found Olivia "betydligt bättre".
+ */
+export const ELEVENLABS_VOICE = "cLAH1kXlkAivJHxCW601";
 export const ELEVENLABS_MODEL = "eleven_v4_turbo";
 const ENDPOINT = "wss://api.elevenlabs.io/v1/text-to-dialogue/stream-input";
 

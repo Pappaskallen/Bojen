@@ -43,6 +43,8 @@ async function main() {
     console.info(
       `[evals] ${scenario.id}: ${g.rightAction && g.missingFields.length === 0 ? "rätt" : "fel"}${g.ruleBreaks.length ? `, ${String(g.ruleBreaks.length)} regelbrott` : ""} (${g.outcome})`,
     );
+    // What broke the rule, so that a run in CI shows it without the report.
+    for (const b of g.ruleBreaks) console.info(`[evals]   ${b.rule}: ${b.detail.slice(0, 300)}`);
     runs.push(run);
   }
 
