@@ -463,7 +463,7 @@ Hotbilden är att någon får tag på båtens plats, när ingen är där och hur
 - Lagras i S3 i eu-north-1 med kryptering via KMS och objektlåsning (endast läs). Åtkomst sker bara via signerade länkar som gäller i 5 minuter.
 - Transkriberingen rensas från kortnummer och personnummer med mönstermatchning innan den sparas.
 - Claude anropas med inställningen att data inte används för träning. Datalagring hos leverantören minimeras enligt avtal.
-- Firman kan välja mellan tre lägen: *alltid sammanfattning, ljud bara vid samtycke*, *ljud i 30 dagar* eller *ljud i 90 dagar* (standard).
+- Firman kan välja mellan två lägen: *ljud i 30 dagar* eller *ljud i 90 dagar* (standard). Ett tredje läge, *ljud bara vid samtycke*, byggs inte (beslut 2026-12-06): första repliken säger att samtalet spelas in, och den som inte vill bli inspelad får bara en sammanfattning sparad.
 
 ### 10.6 Behörigheter
 

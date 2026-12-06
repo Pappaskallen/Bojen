@@ -28,8 +28,7 @@ nycklar du ger oss för att komma åt båten.
 
 **Telefonsamtal:** när vi inte kan svara tar en AI-receptionist samtalet. Den säger själv att
 den är en AI. Samtalet skrivs ut och sammanfattas så att vi vet vad du ville.
-[Välj en: *Ljudet sparas i 90 dagar.* / *Ljudet sparas i 30 dagar.* / *Ljudet sparas bara om du
-säger ja i början av samtalet.*] Du kan be att ljudet inte sparas. Då sparas bara en
+[Välj en: *Ljudet sparas i 90 dagar.* / *Ljudet sparas i 30 dagar.*] Du kan be att ljudet inte sparas. Då sparas bara en
 sammanfattning.
 
 **Koder och nycklar** till båten, porten eller nyckelskåpet sparas krypterade. De visas bara för
