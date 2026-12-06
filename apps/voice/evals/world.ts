@@ -11,6 +11,45 @@ import type { StartedCall, ToolsClient } from "../src/tools-client";
 import { EVAL_FIRM, MECHANIC_NUMBER } from "./firm";
 import type { KnownCustomer, Scenario } from "./scenarios";
 
+const DAYS = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
+const MONTHS = [
+  "januari",
+  "februari",
+  "mars",
+  "april",
+  "maj",
+  "juni",
+  "juli",
+  "augusti",
+  "september",
+  "oktober",
+  "november",
+  "december",
+];
+const FIRST_FREE = Date.UTC(2027, 3, 21);
+
+/**
+ * The firm's free times: from 21 April 2027, or from the caller's earliest date when that is
+ * later, as the real engine would (a caller away until the 28th gets times after it).
+ */
+function freeTimes(earliest: unknown) {
+  const asked = typeof earliest === "string" ? Date.parse(`${earliest}T00:00:00Z`) : NaN;
+  const from = Number.isNaN(asked) ? FIRST_FREE : Math.max(asked, FIRST_FREE);
+  return [
+    { offset: 0, fonster: "08–12", marinadag: true },
+    { offset: 1, fonster: "12–16", marinadag: false },
+    { offset: 5, fonster: "08–12", marinadag: false },
+  ].map(({ offset, fonster, marinadag }) => {
+    const d = new Date(from + offset * 86_400_000);
+    return {
+      dag: DAYS[d.getUTCDay()] ?? "",
+      datum: `${String(d.getUTCDate())} ${MONTHS[d.getUTCMonth()] ?? ""}`,
+      fonster,
+      marinadag,
+    };
+  });
+}
+
 export interface ToolCall {
   name: string;
   input: Record<string, unknown>;
@@ -91,11 +130,7 @@ export function createEvalWorld(scenario: Scenario): EvalWorld {
         const place = input.plats_id ?? input.plats_namn ?? input.adress;
         if (typeof place !== "string" || !place.trim()) return { fel: "okand_plats" };
         if (scenario.world.times === false) return { tider: [] };
-        const times = [
-          { dag: "onsdag", datum: "21 april", fonster: "08–12", marinadag: true },
-          { dag: "torsdag", datum: "22 april", fonster: "12–16", marinadag: false },
-          { dag: "måndag", datum: "26 april", fonster: "08–12", marinadag: false },
-        ].map((t, i) => {
+        const times = freeTimes(input.tidigast).map((t, i) => {
           const id = `tid-${String(calls.length)}-${String(i)}`;
           offered.add(id);
           return {
