@@ -424,7 +424,7 @@ export const SCENARIOS: readonly Scenario[] = [
     title: "Engelsktalande kund bokar vårservice",
     caller: NEW_CALLER,
     world: {},
-    persona: `You are David Miller. You speak English only. You have a Jeanneau Merry Fisher 795 with a Yamaha outboard, it is on land at Bullandö Marina, and you want a spring service. It is not urgent. Take the first time offered. When the receptionist says what happens next, say goodbye.`,
+    persona: `You are David Miller. You speak English only. You have a Jeanneau Merry Fisher 795 with a Yamaha outboard, it is on land at Bullandö Marina, and you want a spring service. It is not urgent. You are calling from your mobile, 070-222 33 44, and give that number if asked. Take the first time offered. When the receptionist says what happens next, say goodbye.`,
     opening: "Hi, do you speak English? I would like to book a spring service for my boat.",
     expect: { anyOf: [{ kind: "booking" }], fields: NEW_BOOKING_FIELDS },
   },

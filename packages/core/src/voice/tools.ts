@@ -157,7 +157,7 @@ export const VOICE_TOOLS: { name: VoiceToolName; description: string; input_sche
           type: "string",
           enum: ["fara", "akut", "ring_upp", "reklamation", "foretag", "sprak", "annat"],
           description:
-            "fara: danger, the caller was told to ring 112; akut: urgent without danger; foretag: a marina, yard or rental firm; sprak: neither Swedish nor English",
+            "fara: danger, the caller was told to ring 112; akut: urgent without danger; foretag: a marina, yard or rental firm; sprak: the caller speaks neither Swedish nor English, used even when the matter is urgent (only danger is fara)",
         },
         text: str("The message, in a few sentences"),
         namn: str("Caller's name, if unknown to the firm"),
