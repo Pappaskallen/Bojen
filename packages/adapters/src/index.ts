@@ -62,6 +62,14 @@ export {
   type TtsSocket,
 } from "./voice/elevenlabs";
 export {
+  SCRIBE_KEYTERMS,
+  SCRIBE_MODEL,
+  createElevenLabsSpeechToText,
+  elevenLabsSpeechFromEnv,
+  scribeUrl,
+  type ElevenLabsSpeechToTextOptions,
+} from "./voice/elevenlabs-stt";
+export {
   createFakeCallAudio,
   createFakeConversation,
   createFakeDialer,

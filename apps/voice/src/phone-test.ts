@@ -20,6 +20,7 @@ import {
   ELKS_REALTIME_ADDRESSES,
   createElksRealtimeCall,
   elevenLabsFromEnv,
+  elevenLabsSpeechFromEnv,
   realtimeCallerAddress,
 } from "@bojen/adapters";
 import { WebSocketServer } from "ws";
@@ -36,8 +37,9 @@ function main() {
   const envFile = fileURLToPath(new URL("../../../.env.local", import.meta.url));
   if (existsSync(envFile)) process.loadEnvFile(envFile);
   const speech = azureSpeechFromEnv();
-  // ElevenLabs speaks when its key is there (Robert's choice, 2026-12-06); Azure still listens.
+  // ElevenLabs speaks and listens (Scribe) when its key is there (Robert's choice, 2026-12-06).
   const voice = elevenLabsFromEnv();
+  const ears = elevenLabsSpeechFromEnv();
   if (!speech) throw new Error("AZURE_SPEECH_KEY must be set in .env.local");
   if (!process.env.ANTHROPIC_API_KEY)
     throw new Error("ANTHROPIC_API_KEY must be set in .env.local");
@@ -74,7 +76,7 @@ function main() {
       const result = await handleCall({
         tools: world.tools,
         model,
-        stt: speech.stt,
+        stt: ears ?? speech.stt,
         tts: voice ?? speech.tts,
         audio: call,
         to: hello.to,
@@ -98,7 +100,7 @@ function main() {
   });
   server.listen(port, () => {
     console.info(
-      `[samtal] Lyssnar på ws://localhost:${String(port)} som ${scenario.id}, röst ${voice ? "ElevenLabs" : "Azure"}.`,
+      `[samtal] Lyssnar på ws://localhost:${String(port)} som ${scenario.id}, röst ${voice ? "ElevenLabs" : "Azure"}, öron ${ears ? "Scribe" : "Azure"}.`,
     );
   });
 }
