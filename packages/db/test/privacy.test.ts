@@ -1,6 +1,6 @@
 import { createFakeStorage } from "@bojen/adapters";
 import { exportDocument } from "@bojen/core/privacy";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   eraseCustomer,
@@ -32,6 +32,7 @@ import {
   waitlistEntry,
 } from "../src/schema";
 import { closeDb, createTenantWithBoat, withRollback, type Tx } from "./helpers";
+import { eraseFirm, firmLeftovers } from "../src/firm-erase";
 import { exportFirm } from "../src/firm-export";
 
 afterAll(closeDb);
@@ -502,6 +503,40 @@ describe("exporting a whole firm (personuppgiftsbiträdesavtalet § 11)", () => 
         .where(and(eq(auditLog.tenantId, f.tenantId), eq(auditLog.action, "tenant.exported")));
       expect(logged).toHaveLength(1);
       expect(await exportFirm(tx, "00000000-0000-4000-8000-000000000000", NOW)).toBeNull();
+    });
+  });
+});
+
+describe("erasing a whole firm (personuppgiftsbiträdesavtalet § 11)", () => {
+  it("removes every row and file of the firm and its sign-ins, and leaves other firms alone", async () => {
+    await withRollback(async (tx) => {
+      const f = await firm(tx);
+      const other = await createTenantWithBoat(tx, "Kvarfirman", "+46701230098");
+      const [staff] = await tx
+        .select({ id: appUser.id })
+        .from(appUser)
+        .where(eq(appUser.tenantId, f.tenantId));
+      const authUserId = "5d2f6b0e-8c1a-4f7e-9a3b-0c4d5e6f7a81";
+      await tx.execute(
+        sql`insert into auth.users (id, email) values (${authUserId}, 'agare@radering.test')`,
+      );
+      await tx.update(appUser).set({ authUserId }).where(eq(appUser.id, staff!.id));
+      const storage = createFakeStorage();
+
+      const report = await eraseFirm({ db: tx, storage }, f.tenantId);
+      expect(report?.signIns).toBe(1);
+      expect(report?.rows.customer).toBeGreaterThan(0);
+      expect(await firmLeftovers(tx, f.tenantId)).toEqual([]);
+      const signIn = (await tx.execute(
+        sql`select 1 from auth.users where id = ${authUserId}`,
+      )) as unknown as unknown[];
+      expect(signIn).toHaveLength(0);
+
+      expect(await firmLeftovers(tx, other.tenantId)).toContain("customer");
+      expect(
+        (await one(tx.select().from(customer).where(eq(customer.id, other.customerId))))?.name,
+      ).toBeDefined();
+      expect(await eraseFirm({ db: tx, storage }, f.tenantId)).toBeNull();
     });
   });
 });
