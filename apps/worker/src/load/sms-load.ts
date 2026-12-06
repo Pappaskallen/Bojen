@@ -119,7 +119,7 @@ async function main() {
         email: createFakeEmail(),
         now: () => new Date(),
         optOutKey: KEY,
-        link: () => "bojen.app/boka/test",
+        link: () => "bojen.site/boka/test",
       }),
     });
 
