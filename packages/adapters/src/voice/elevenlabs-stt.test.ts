@@ -107,7 +107,9 @@ describe("ElevenLabs speech to text (Scribe)", () => {
     expect(SCRIBE_KEYTERMS.length).toBeLessThanOrEqual(100);
     expect(SCRIBE_KEYTERMS.join("").length).toBeLessThanOrEqual(1000);
     expect(new Set(SCRIBE_KEYTERMS).size).toBe(SCRIBE_KEYTERMS.length);
-    expect(SCRIBE_KEYTERMS).toEqual(expect.arrayContaining(["lanterna", "Karlslund", "Volvo Penta"]));
+    expect(SCRIBE_KEYTERMS).toEqual(
+      expect.arrayContaining(["lanterna", "Karlslund", "Volvo Penta"]),
+    );
   });
 
   it("fails on an error from Scribe or a refused token", async () => {

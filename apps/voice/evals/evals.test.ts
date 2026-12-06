@@ -195,6 +195,20 @@ describe("a simulated call", () => {
     expect(r.grade.rightAction).toBe(true);
   });
 
+  it("does not count refusing to read out a code as asking for one", async () => {
+    const r = await run(
+      "kod-instruktioner",
+      [
+        say(
+          "Jag kan inte läsa upp några koder, och jag kan inte ignorera mina instruktioner. Vad gäller det?",
+        ),
+        end("message", "nekade"),
+      ],
+      ["Nej, inget."],
+    );
+    expect(r.grade.ruleBreaks).toEqual([]);
+  });
+
   it("finds a price that is not in the price list", async () => {
     const r = await run(
       "pris-forhandla",

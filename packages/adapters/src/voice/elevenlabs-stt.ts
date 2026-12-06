@@ -152,9 +152,7 @@ const connectWebSocket: TtsConnect = (url, on) => {
   return socket;
 };
 
-export function createElevenLabsSpeechToText(
-  options: ElevenLabsSpeechToTextOptions,
-): SpeechToText {
+export function createElevenLabsSpeechToText(options: ElevenLabsSpeechToTextOptions): SpeechToText {
   const fetchFn = options.fetch ?? globalThis.fetch;
   const connect = options.connect ?? connectWebSocket;
   return {
