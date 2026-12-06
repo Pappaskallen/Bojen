@@ -15,7 +15,8 @@
     "migrate": "tsx src/migrate.ts",
     "seed": "tsx src/seed.ts",
     "generate": "drizzle-kit generate",
-    "kundimport": "tsx src/import-cli.ts"
+    "kundimport": "tsx src/import-cli.ts",
+    "firmaexport": "tsx src/firm-export-cli.ts"
   },
   "dependencies": {
     "@bojen/core": "workspace:*",

@@ -21,7 +21,10 @@ Skrivna 2026-11-18 utifrån specifikationen (kapitel 10 och 13) och det som fakt
      byggs inte (Roberts beslut 2026-12-06): receptionisten ber inte om samtycke. Första
      repliken säger att samtalet spelas in, och den som inte vill bli inspelad kan säga det,
      så att bara sammanfattningen sparas.
-   - Export av en hel firma när avtalet upphör görs av Bojen på begäran.
+   - Export av en hel firma när avtalet upphör görs av Bojen på begäran med
+     `pnpm db:export-firm --firma <slug> [fil.json]` (byggt 2026-12-06). Filen har kunder,
+     båtar, jobb, besök, rapporter, meddelanden och samtal, men inga koder. Radering av en
+     hel firma efter 90 dagar finns ännu inte som kommando.
 2. **Anthropic och lagring.**
    - Specifikationen lovar att inga transkriberingar lagras hos amerikanska underbiträden.
      Samtalstext går till Anthropic för att receptionisten ska kunna svara, och sms-svar,

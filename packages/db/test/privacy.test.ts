@@ -32,6 +32,7 @@ import {
   waitlistEntry,
 } from "../src/schema";
 import { closeDb, createTenantWithBoat, withRollback, type Tx } from "./helpers";
+import { exportFirm } from "../src/firm-export";
 
 afterAll(closeDb);
 
@@ -475,6 +476,32 @@ describe("the firm's choice of audio retention (spec 10.5)", () => {
       await expect(setFirmAudioDays(tx, f.tenantId, 45, user?.id ?? "", NOW)).rejects.toThrow(
         /audio choice/,
       );
+    });
+  });
+});
+
+describe("exporting a whole firm (personuppgiftsbiträdesavtalet § 11)", () => {
+  it("has every customer of the firm and nothing of another firm, never the codes", async () => {
+    await withRollback(async (tx) => {
+      const f = await firm(tx);
+      const other = await createTenantWithBoat(tx, "Andrafirman", "+46701230099");
+      const data = await exportFirm(tx, f.tenantId, NOW);
+      expect(data?.format).toBe("bojen-firma-export/1");
+      expect(data?.firm).toMatchObject({ id: f.tenantId, name: "Raderingsfirman" });
+      expect(data?.customers.map((c) => c.id)).toContain(f.customerId);
+      expect(data?.customers.map((c) => c.id)).not.toContain(other.customerId);
+      expect(data?.services.length).toBeGreaterThan(0);
+      expect(data?.places.length).toBeGreaterThan(0);
+      const json = JSON.stringify(data);
+      expect(json).not.toContain("not-a-real-ciphertext");
+      expect(json).not.toContain("codeEncrypted");
+      expect(json).not.toContain("Andrafirman");
+      const logged = await tx
+        .select({ action: auditLog.action })
+        .from(auditLog)
+        .where(and(eq(auditLog.tenantId, f.tenantId), eq(auditLog.action, "tenant.exported")));
+      expect(logged).toHaveLength(1);
+      expect(await exportFirm(tx, "00000000-0000-4000-8000-000000000000", NOW)).toBeNull();
     });
   });
 });
