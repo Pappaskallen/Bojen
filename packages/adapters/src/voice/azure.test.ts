@@ -48,7 +48,7 @@ describe("Azure text to speech", () => {
     expect(headers["Ocp-Apim-Subscription-Key"]).toBe("k");
     expect(headers["X-Microsoft-OutputFormat"]).toBe("raw-16khz-16bit-mono-pcm");
     expect(calls[0]?.init.body).toContain(
-      '<voice name="sv-SE-Harper:MAI-Voice-2.1-Flash"><mstts:express-as style="customer_call_center">Hej &amp; välkommen &lt;3</mstts:express-as></voice>',
+      '<voice name="sv-SE-Harper:MAI-Voice-2.1-Flash"><mstts:express-as style="customer_call_center"><prosody rate="+30%">Hej &amp; välkommen &lt;3</prosody></mstts:express-as></voice>',
     );
   });
 
@@ -68,6 +68,13 @@ describe("Azure text to speech", () => {
       fetch: () => Promise.resolve(new Response("no", { status: 401 })),
     });
     await expect(collect(refused.synthesize("Hej"))).rejects.toThrow(/401/);
+  });
+
+  it("talks at another pace, or the voice's own", () => {
+    expect(ssml("Hej", "v", null, "+10%")).toContain(
+      '<voice name="v"><prosody rate="+10%">Hej</prosody></voice>',
+    );
+    expect(ssml("Hej", "v")).toContain('<voice name="v">Hej</voice>');
   });
 
   it("speaks another voice without a style unless one is given", () => {
