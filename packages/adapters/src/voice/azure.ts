@@ -20,19 +20,48 @@ export interface AzureSpeechOptions {
 export const DEFAULT_PHRASES = [
   "Volvo Penta",
   "Mercury",
+  "Mercruiser",
   "Yamaha",
   "Suzuki",
   "Honda",
   "Evinrude",
+  "Tohatsu",
+  "Yanmar",
+  "Nanni",
+  "Princess",
+  "Buster",
+  "Nimbus",
+  "Bavaria",
+  "Hallberg-Rassy",
+  "Albin",
+  "Ryds",
+  "Linder",
+  "Flipper",
+  "Windy",
   "drev",
-  "bÃ¤lgbyte",
+  "inombordare",
+  "utombordare",
+  "bälgbyte",
   "impeller",
-  "vinterfÃ¶rvaring",
-  "sjÃ¶sÃ¤ttning",
-  "BullandÃ¶",
-  "SaltsjÃ¶baden",
-  "VÃ¤rmdÃ¶",
-  "IngarÃ¶",
+  "vinterförvaring",
+  "sjösättning",
+  "upptagning",
+  "vårservice",
+  "höstservice",
+  "marina",
+  "båtklubb",
+  "Bullandö",
+  "Saltsjöbaden",
+  "Värmdö",
+  "Ingarö",
+  "Jungfrusund",
+  "Stavsnäs",
+  "Vaxholm",
+  "Nacka",
+  "Djurö",
+  "Gustavsberg",
+  "Ekerö",
+  "Åkersberga",
 ];
 
 /** What the recogniser does, so that tests can give a fake one. */
@@ -142,8 +171,12 @@ export function createAzureSpeechToText(options: AzureSpeechToTextOptions): Spee
 }
 
 export interface AzureTextToSpeechOptions extends AzureSpeechOptions {
-  /** A Swedish neural voice; `sv-SE-SofieNeural` unless the firm chose another. */
+  /** A Swedish voice; Harper (MAI-Voice Flash) unless another is given. */
   voice?: string;
+  /** A speaking style the voice has, or null for none; `customer_call_center` by default. */
+  style?: string | null;
+  /** How fast it talks, as SSML prosody (`+30%`), or null for the voice's own pace. */
+  rate?: string | null;
   /** Azure's output format; raw PCM so that it can be played without a header. */
   format?: string;
   fetch?: typeof globalThis.fetch;
@@ -157,9 +190,25 @@ const escapeXml = (text: string) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
 
+/**
+ * The voice the agent speaks with, chosen by Robert from samples on 2026-12-06: Harper sounded
+ * the most human and starts in about 0.4 s, against about 1 s for the older Sofie.
+ */
+export const DEFAULT_VOICE = "sv-SE-Harper:MAI-Voice-2.1-Flash";
+export const DEFAULT_STYLE = "customer_call_center";
+/** Robert found the voices too slow (2026-12-06); at +30 % Harper sounds like a person on the phone. */
+export const DEFAULT_RATE = "+30%";
+
 /** The SSML for one sentence. */
-export function ssml(text: string, voice = "sv-SE-SofieNeural"): string {
-  return `<speak version="1.0" xml:lang="sv-SE"><voice name="${voice}">${escapeXml(text)}</voice></speak>`;
+export function ssml(
+  text: string,
+  voice = DEFAULT_VOICE,
+  style: string | null = null,
+  rate: string | null = null,
+): string {
+  const paced = rate ? `<prosody rate="${rate}">${escapeXml(text)}</prosody>` : escapeXml(text);
+  const said = style ? `<mstts:express-as style="${style}">${paced}</mstts:express-as>` : paced;
+  return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="sv-SE"><voice name="${voice}">${said}</voice></speak>`;
 }
 
 /** Swedish text to speech over Azure's REST API, streamed back as it arrives. */
@@ -176,7 +225,12 @@ export function createAzureTextToSpeech(options: AzureTextToSpeechOptions): Text
           "X-Microsoft-OutputFormat": options.format ?? "raw-16khz-16bit-mono-pcm",
           "User-Agent": "bojen",
         },
-        body: ssml(text, options.voice),
+        body: ssml(
+          text,
+          options.voice ?? DEFAULT_VOICE,
+          options.style === undefined ? (options.voice ? null : DEFAULT_STYLE) : options.style,
+          options.rate === undefined ? DEFAULT_RATE : options.rate,
+        ),
         ...(signal ? { signal } : {}),
       }).catch((error: unknown) => {
         if (signal?.aborted) return null;
@@ -215,6 +269,7 @@ export function azureSpeechFromEnv(
       key,
       region,
       ...(env.AZURE_SPEECH_VOICE ? { voice: env.AZURE_SPEECH_VOICE } : {}),
+      ...(env.AZURE_SPEECH_RATE ? { rate: env.AZURE_SPEECH_RATE } : {}),
     }),
   };
 }

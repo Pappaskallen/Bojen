@@ -9,13 +9,16 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "evals": "tsx evals/cli.ts",
-    "speech-check": "tsx src/speech-check.ts"
+    "speech-check": "tsx src/speech-check.ts",
+    "phone-test": "tsx src/phone-test.ts"
   },
   "dependencies": {
     "@bojen/adapters": "workspace:*",
-    "@bojen/core": "workspace:*"
+    "@bojen/core": "workspace:*",
+    "ws": "8.22.2"
   },
   "devDependencies": {
+    "@types/ws": "8.18.2",
     "tsx": "4.23.15"
   }
 }

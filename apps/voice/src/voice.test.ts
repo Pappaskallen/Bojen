@@ -4,7 +4,7 @@ import {
   createFakeSpeechToText,
   createFakeTextToSpeech,
 } from "@bojen/adapters";
-import type { ModelTurn } from "@bojen/core";
+import type { ModelTurn, TextToSpeech } from "@bojen/core";
 import { describe, expect, it, vi } from "vitest";
 import { FALLBACK_LINE, MAX_TOOL_ROUNDS, createCallAgent } from "./agent";
 import { handleCall } from "./call";
@@ -243,6 +243,36 @@ describe("a call", () => {
     expect(result.latencies).toHaveLength(2);
     expect(result.p90).not.toBeNull();
     expect(audio.hungUp).toBe(true);
+  });
+
+  it("makes the next sentence while one is heard, with figures as words", async () => {
+    const events: string[] = [];
+    const fake = createFakeTextToSpeech({ delayMs: 20 });
+    const tts: TextToSpeech = {
+      synthesize(text, signal) {
+        events.push(`gör: ${text}`);
+        return fake.synthesize(text, signal);
+      },
+    };
+    const audio = createFakeCallAudio();
+    const play = audio.play.bind(audio);
+    audio.play = async (sound, signal) => {
+      await play(sound, signal);
+      events.push(`hörd: ${audio.heard.at(-1) ?? ""}`);
+    };
+    await runCall({
+      audio,
+      stt: createFakeSpeechToText([{ text: "Vad kostar det", final: true }], { delayMs: 20 }),
+      tts,
+      agent: agent(createFakeConversation([text("Tack, Per. Det kostar 2950 kronor.")])),
+      firstLine: "Hej.",
+    });
+    expect(events.slice(2)).toEqual([
+      "gör: Tack, Per.",
+      "gör: Det kostar tvåtusen niohundrafemtio kronor.",
+      "hörd: Tack, Per.",
+      "hörd: Det kostar tvåtusen niohundrafemtio kronor.",
+    ]);
   });
 
   it("stops talking when the caller talks over it (barge-in)", async () => {
