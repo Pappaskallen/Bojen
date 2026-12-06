@@ -380,3 +380,4 @@ export {
   type PublicBookingAction,
   type RateLimiter,
 } from "./limits/rateLimit";
+export { numberWords, ordinalWords, spokenText } from "./voice/spoken";

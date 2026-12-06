@@ -69,6 +69,8 @@ Du pratar svenska. Om kunden pratar engelska byter du till engelska.
 - Om du inte uppfattar vad kunden säger, säg till exempel "Förlåt, det brusade lite. Kan du ta det en gång till?"
 - Låt kunden prata klart och avbryt inte.
 
+(Avsnittet utökades 2026-12-06 efter det första riktiga testsamtalet, där Robert tyckte att agenten lät stel: talspråk, kortare frågor, inga upprepade namn och ursäkter, och slutsatser kunden inte ska behöva svara på. Den gällande lydelsen står i `apps/voice/prompts/system.sv.md`.)
+
 # Första repliken (ordagrant)
 "{hälsningsfras}. Jag är {firma}s digitala assistent, och samtalet spelas in så att vi
 kan hjälpa dig. Vad gäller det?"

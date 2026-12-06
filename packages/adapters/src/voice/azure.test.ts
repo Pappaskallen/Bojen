@@ -47,8 +47,8 @@ describe("Azure text to speech", () => {
     const headers = calls[0]?.init.headers as Record<string, string>;
     expect(headers["Ocp-Apim-Subscription-Key"]).toBe("k");
     expect(headers["X-Microsoft-OutputFormat"]).toBe("raw-16khz-16bit-mono-pcm");
-    expect(calls[0]?.init.body).toBe(
-      '<speak version="1.0" xml:lang="sv-SE"><voice name="sv-SE-SofieNeural">Hej &amp; välkommen &lt;3</voice></speak>',
+    expect(calls[0]?.init.body).toContain(
+      '<voice name="sv-SE-Harper:MAI-Voice-2.1-Flash"><mstts:express-as style="customer_call_center">Hej &amp; välkommen &lt;3</mstts:express-as></voice>',
     );
   });
 
@@ -68,6 +68,15 @@ describe("Azure text to speech", () => {
       fetch: () => Promise.resolve(new Response("no", { status: 401 })),
     });
     await expect(collect(refused.synthesize("Hej"))).rejects.toThrow(/401/);
+  });
+
+  it("speaks another voice without a style unless one is given", () => {
+    expect(ssml("Hej", "sv-SE-MattiasNeural")).toContain(
+      '<voice name="sv-SE-MattiasNeural">Hej</voice>',
+    );
+    expect(ssml("Hej", "sv-SE-Harper:MAI-Voice-2.1", "agent")).toContain(
+      '<mstts:express-as style="agent">Hej</mstts:express-as>',
+    );
   });
 
   it("escapes every XML character and takes another voice", () => {

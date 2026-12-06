@@ -7,6 +7,7 @@
  */
 import {
   p90,
+  spokenText,
   splitSentences,
   type CallAudio,
   type SpeechToText,
@@ -42,12 +43,58 @@ export async function runCall(input: {
     await input.audio.hangUp();
   };
 
-  /** Plays one sentence; notes when its first sound came, for the turn's latency. */
-  async function say(text: string, signal: AbortSignal, onFirstSound?: () => void) {
-    const tts = input.tts;
-    async function* sound() {
+  /**
+   * Starts making one sentence's sound at once, with its figures as words, so that the next
+   * sentence is ready while the one before is heard (no pause between short sentences).
+   */
+  function prepare(text: string, signal: AbortSignal) {
+    const chunks: Uint8Array[] = [];
+    let done = false;
+    let failed: unknown = null;
+    let wake: (() => void) | null = null;
+    const notify = () => {
+      const w = wake;
+      wake = null;
+      w?.();
+    };
+    void (async () => {
+      try {
+        for await (const chunk of input.tts.synthesize(spokenText(text), signal)) {
+          chunks.push(chunk);
+          notify();
+        }
+      } catch (error) {
+        failed = error;
+      } finally {
+        done = true;
+        notify();
+      }
+    })();
+    return async function* sound() {
+      while (true) {
+        const next = chunks.shift();
+        if (next) {
+          yield next;
+          continue;
+        }
+        if (failed && !signal.aborted) throw failed;
+        if (done) return;
+        await new Promise<void>((resolve) => {
+          wake = resolve;
+        });
+      }
+    };
+  }
+
+  /** Plays one prepared sentence; notes when its first sound came, for the turn's latency. */
+  async function say(
+    sound: () => AsyncIterable<Uint8Array>,
+    signal: AbortSignal,
+    onFirstSound?: () => void,
+  ) {
+    async function* played() {
       let first = true;
-      for await (const chunk of tts.synthesize(text, signal)) {
+      for await (const chunk of sound()) {
         if (first) {
           first = false;
           onFirstSound?.();
@@ -55,7 +102,7 @@ export async function runCall(input: {
         yield chunk;
       }
     }
-    await input.audio.play(sound(), signal);
+    await input.audio.play(played(), signal);
   }
 
   function startTurn(caller: string): Turn {
@@ -73,9 +120,8 @@ export async function runCall(input: {
     let speaking = Promise.resolve();
     let streamed = false;
     const speak = (sentence: string) => {
-      speaking = speaking.then(() =>
-        signal.aborted ? undefined : say(sentence, signal, firstSound),
-      );
+      const sound = prepare(sentence, signal);
+      speaking = speaking.then(() => (signal.aborted ? undefined : say(sound, signal, firstSound)));
     };
     const done = (async () => {
       let answer = "";
@@ -104,7 +150,8 @@ export async function runCall(input: {
     return { controller, done };
   }
 
-  await say(input.firstLine, new AbortController().signal);
+  const opening = new AbortController().signal;
+  await say(prepare(input.firstLine, opening), opening);
 
   for await (const t of input.stt.transcripts(input.audio.incoming)) {
     const words = t.text.trim();
