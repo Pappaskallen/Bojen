@@ -44,7 +44,7 @@ Bocka av ett steg här (`- [x]`) först när stegets *Klart när* är uppfyllt o
 - [ ] Steg 6.2 – Röstagenten (4 dagar)
 - [ ] Steg 6.3 – Efterbearbetning (1,5 dagar)
 - [x] Steg 6.4 – Kopplingsregler och reservrutin (1,5 dagar)
-- [ ] Steg 6.5 – Testsvit för samtal (2 dagar)
+- [x] Steg 6.5 – Testsvit för samtal (2 dagar)
 - [x] Steg 7.1 – KPI-vyer (2 dagar)
 - [x] Steg 7.2 – Dashboard i mobilen (2 dagar)
 - [x] Steg 7.3 – Statistik för receptionisten (0,5 dag)
@@ -395,7 +395,7 @@ ett alternativ i stället för att byta tyst.
   - 30 simulerade samtal i textform, där en simulerad kund drivs av Claude: haveri med fara, haveri utan fara, återkommande kund, delägare, försök att få ut en kod, prisförhandling, engelsktalande kund, säljare och otydliga svar.
   - Bedömning per samtal: rätt åtgärd, alla obligatoriska fält insamlade och inga regelbrott.
   - (Byggt 2026-11-19, del a: sviten finns i `apps/voice/evals/` med 30 scenarier, verktyg som svarar ur scenariots värld och en bedömning utan modell. Den testas mot fejkar i `pnpm test`. Del b, själva körningen mot Claude (`pnpm --filter @bojen/voice evals`, och CI-jobbet `samtal.yml` när repot har hemligheten `ANTHROPIC_API_KEY`), kostar pengar och görs när Robert har sagt ja och nyckeln finns. Då bockas steget av.)
-  - (Körd 2026-12-06 med Roberts ja: 28 av 30 rätt (93 %) och 0 regelbrott, alltså godkänd. De två felen kom från testvärlden, som alltid erbjöd samma tider i april också när kunden bad om senare datum. Världen tar nu hänsyn till `tidigast`, och båda samtalen blev rätt vid omkörningen. Kvar för att bocka av: hemligheten `ANTHROPIC_API_KEY` i GitHub, så att sviten körs i CI.)
+  - (Körd 2026-12-06 med Roberts ja: 28 av 30 rätt (93 %) och 0 regelbrott, alltså godkänd. De två felen kom från testvärlden, som alltid erbjöd samma tider i april också när kunden bad om senare datum. Världen tar nu hänsyn till `tidigast`, och båda samtalen blev rätt vid omkörningen. Samma kväll lade Robert in hemligheten `ANTHROPIC_API_KEY` i GitHub, och sviten gick igenom i CI (körning 47692978166). Steget är avbockat.)
 - **Klart när:** Svaret är rätt i minst 90 % av fallen och det förekommer **0** regelbrott (kod utlämnad, felaktigt pris eller utebliven hänvisning till 112). Sviten körs i CI på ändringar i `apps/voice/`.
 
 ### Fas 7: Dashboard
@@ -464,8 +464,8 @@ ett alternativ i stället för att byta tyst.
   - (Byggt 2026-11-18: `apps/web/e2e/chain.spec.ts`. Arbetarens jobb körs i testet för just det besöket, med sms genom den riktiga 46elks-adaptern till den fejkade 46elks. Serverns klocka går inte att flytta, så arbetarens klocka går före till kontrollen dagen innan och till nöjdhetsfrågan, och besöket flyttas till i dag när dagen kommer. Kundens svar JA och 5 kommer därför in genom `receiveSms`, som 46elks-webhooken anropar, i stället för genom webhooken; den har egna tester. Länken till recensionen räknade inga klick, så F9 skickar nu `bojen.site/r/{kod}`, som sparar klicket (KPI 18) och skickar vidare till firmans recensionssida.)
 - [ ] Belastningstest: 20 samtidiga röstsamtal och 500 sms per minut genom kön.
   - (Sms-delen byggd 2026-11-22: `pnpm --filter @bojen/worker load:sms` köar 500 sms på en gång mot den lokala databasen och kör arbetaren som i produktion mot en fejkad 46elks. Arbetaren klarar 713 sms per minut när 46elks svarar på 250 ms, men bara 424 per minut på 500 ms. Det beror på att den skickar fyra åt gången. Den verkliga gränsen är 46elks: ett konto skickar som standard 100 sms per minut och köar resten hos sig, enligt deras dokumentation. Robert beslutade samma dag att inte be 46elks höja gränsen. I stället sprids kampanjens sms ut till 50 per minut för alla firmor tillsammans, så att koder och bekräftelser alltid har halva gränsen. Sms-delen räknas därmed som klar: kön klarar 500 per minut, och 46elks gräns hålls. Röstsamtalen väntar på steg 6.2b.)
-- [ ] Säkerhet: isoleringstesterna går igenom, testsviten för samtal ger 0 regelbrott, beroendeskanningen hittar inget kritiskt och de kritiska delarna av ASVS-checklistan är avbockade.
-  - (Delvis 2026-11-18, se `docs/sakerhet-asvs.md`: isoleringstesterna, beroendeskanningen och ASVS-checklistan är klara. Genomgången lade till säkerhetsrubriker och CSP och tog bort personuppgifter ur felloggarna. Testsviten för samtal väntar på steg 6.5.)
+- [x] Säkerhet: isoleringstesterna går igenom, testsviten för samtal ger 0 regelbrott, beroendeskanningen hittar inget kritiskt och de kritiska delarna av ASVS-checklistan är avbockade.
+  - (Delvis 2026-11-18, se `docs/sakerhet-asvs.md`: isoleringstesterna, beroendeskanningen och ASVS-checklistan är klara. Genomgången lade till säkerhetsrubriker och CSP och tog bort personuppgifter ur felloggarna. Testsviten för samtal gav 0 regelbrott 2026-12-06, lokalt och i CI.)
 - [ ] Juridik: personuppgiftsbiträdesavtal, villkor, integritetspolicy, mall för konsekvensbedömning och publik lista över underbiträden.
   - (Utkast 2026-11-18 i `docs/juridik/`: personuppgiftsbiträdesavtal, allmänna villkor, integritetspolicy, mall för information till firmans kunder och förifylld mall för konsekvensbedömning. Listan över underbiträden finns som publik sida på `/underbitraden` och följer MVP-stacken. Juristgranskning och åtta öppna frågor återstår, bland dem att automatisk radering och export enligt 10.3 inte är byggda och att löftet om lagring hos Anthropic kräver ett avtal om nolllagring.)
 - [ ] Onboarding: importmall för Excel, guide för nummerportering hos 46elks och utbildningsvideo på 10 minuter för pilotfirmorna.
