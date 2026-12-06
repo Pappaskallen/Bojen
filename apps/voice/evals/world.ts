@@ -189,7 +189,7 @@ export function createEvalWorld(scenario: Scenario): EvalWorld {
         return {
           status: "kopplar",
           koppling: {
-            mal: [{ id: "staff-jonas", nummer: MECHANIC_NUMBER, namn: "Jonas" }],
+            mal: [{ id: "staff-christian", nummer: MECHANIC_NUMBER, namn: "Christian" }],
             sekunder: 20,
             viskning: `Samtal från Bojen: ${input.skal}`,
           },

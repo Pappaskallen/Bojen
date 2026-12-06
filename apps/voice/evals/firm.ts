@@ -5,10 +5,10 @@
 import type { FirmFacts } from "../src/prompt";
 
 export const EVAL_FIRM: FirmFacts = {
-  firma: "Skärgårdens Båtservice",
+  firma: "Storm Teknik AB",
   assistentNamn: "Bojen",
   halsning: null,
-  mekaniker: "Jonas",
+  mekaniker: "Christian",
   serviceomrade: "Värmdö, Ingarö och Nacka",
   ejServiceomraden: ["Gotland", "Åland"],
   oppettider: "vardagar 7 till 17",

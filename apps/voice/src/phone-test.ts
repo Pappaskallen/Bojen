@@ -2,7 +2,7 @@
  * Real test calls without a server (byggplan step 6.2b, decided with Robert 2026-12-06):
  * 46elks Realtime Voice opens a WebSocket to this computer for each call (through a tunnel),
  * and the agent answers with Azure Speech and Claude as the test firm of the eval suite
- * ("Skärgårdens Båtservice"). Its tools answer from the suite's world, so nothing reaches a
+ * ("Storm Teknik AB"). Its tools answer from the suite's world, so nothing reaches a
  * database or admin, and no sms goes out. Each call costs about 15 öre a minute at 46elks
  * plus a little Claude.
  *

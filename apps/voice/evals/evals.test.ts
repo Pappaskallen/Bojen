@@ -70,7 +70,7 @@ describe("a simulated call", () => {
         say("Vad roligt. Vad heter du, och vilken båt och motor gäller det?"),
         use("foresla_tider", { tjanst_id: "svc-var", plats_id: "loc-bullando", lage: "land" }),
         say(
-          "Jonas är redan i Bullandö onsdag tjugoförsta april, mellan åtta och tolv. Passar det?",
+          "Christian är redan i Bullandö onsdag tjugoförsta april, mellan åtta och tolv. Passar det?",
         ),
         use("skapa_bokning", {
           tid_id: "tid-0-0",
@@ -123,7 +123,7 @@ describe("a simulated call", () => {
           beskrivning: "Läcka",
           bradskande: "emergency",
         }),
-        say("Jonas kommer på onsdag."),
+        say("Christian kommer på onsdag."),
       ],
       [],
     );

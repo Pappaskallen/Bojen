@@ -8,7 +8,7 @@ import type { ModelTurn, TextToSpeech } from "@bojen/core";
 import { describe, expect, it, vi } from "vitest";
 import { FALLBACK_LINE, MAX_TOOL_ROUNDS, createCallAgent } from "./agent";
 import { handleCall } from "./call";
-import { contextPrompt, firstLine, stablePrompt, type FirmFacts } from "./prompt";
+import { contextPrompt, firstLine, genitive, stablePrompt, type FirmFacts } from "./prompt";
 import { runCall } from "./session";
 import { createToolsClient, type ToolsClient } from "./tools-client";
 
@@ -87,6 +87,13 @@ describe("the system prompt", () => {
     expect(firstLine(FIRM)).toBe(
       "Hej och välkommen till Jonas Båtservice. Jag är Jonas Båtservices digitala assistent, och samtalet spelas in så att vi kan hjälpa dig. Vad gäller det?",
     );
+  });
+
+  it("puts the firm's name in the genitive as one says it", () => {
+    expect(genitive("Storm Teknik AB")).toBe("Storm Teknik AB:s");
+    expect(genitive("Marin 24")).toBe("Marin 24:s");
+    expect(genitive("Båtfix")).toBe("Båtfix");
+    expect(genitive("Jonas Båtservice")).toBe("Jonas Båtservices");
   });
 });
 
