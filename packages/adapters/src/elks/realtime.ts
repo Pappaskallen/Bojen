@@ -12,10 +12,14 @@ import type { CallAudio } from "@bojen/core";
 
 export const REALTIME_FORMAT = "pcm_16000";
 
-/** Where 46elks connects from (their Realtime Voice guide); no one else may. */
+/**
+ * Where 46elks connects from: the addresses in their Realtime Voice guide, and 85.24.146.136,
+ * which the first real test call came from (2026-12-06). No one else may.
+ */
 export const ELKS_REALTIME_ADDRESSES: readonly string[] = [
   "176.10.154.199",
   "85.24.146.132",
+  "85.24.146.136",
   "185.39.146.243",
   "2001:9b0:2:902::199",
 ];
