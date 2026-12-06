@@ -103,3 +103,12 @@ export {
   type FakeFortnox,
   type FortnoxOptions,
 } from "./fortnox";
+export {
+  ELKS_REALTIME_ADDRESSES,
+  REALTIME_FORMAT,
+  createElksRealtimeCall,
+  realtimeCallerAddress,
+  type ElksRealtimeCall,
+  type RealtimeHello,
+  type RealtimeSocket,
+} from "./elks/realtime";
