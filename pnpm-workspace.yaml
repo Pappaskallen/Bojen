@@ -11,3 +11,4 @@ allowBuilds:
 overrides:
   "next>postcss": 8.5.33
   "@esbuild-kit/core-utils>esbuild": 0.25.12
+  "minimatch@>=11.0.0 <11.0.10": 11.0.10
