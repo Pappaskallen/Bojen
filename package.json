@@ -19,7 +19,8 @@
     "db:generate": "pnpm --filter @bojen/db generate",
     "db:seed": "pnpm --filter @bojen/db seed",
     "e2e": "pnpm --filter @bojen/web e2e",
-    "db:import": "pnpm --filter @bojen/db run kundimport"
+    "db:import": "pnpm --filter @bojen/db run kundimport",
+    "db:export-firm": "pnpm --filter @bojen/db run firmaexport"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

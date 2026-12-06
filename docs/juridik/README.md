@@ -20,7 +20,10 @@ Skrivna 2026-11-18 utifrån specifikationen (kapitel 10 och 13) och det som fakt
      (byggt 2026-11-19). Det tredje läget i specifikationen 10.5, *ljud bara vid samtycke*, är
      inte byggt: receptionisten frågar inte om samtycke. Kundinformationen ska därför inte
      använda det alternativet ännu.
-   - Export av en hel firma när avtalet upphör görs av Bojen på begäran.
+   - Export av en hel firma när avtalet upphör görs av Bojen på begäran med
+     `pnpm db:export-firm --firma <slug> [fil.json]` (byggt 2026-12-06). Filen har kunder,
+     båtar, jobb, besök, rapporter, meddelanden och samtal, men inga koder. Radering av en
+     hel firma efter 90 dagar finns ännu inte som kommando.
 2. **Anthropic och lagring.**
    - Specifikationen lovar att inga transkriberingar lagras hos amerikanska underbiträden.
      Samtalstext går till Anthropic för att receptionisten ska kunna svara, och sms-svar,
