@@ -53,6 +53,15 @@ export {
   type AzureTextToSpeechOptions,
 } from "./voice/azure";
 export {
+  ELEVENLABS_MODEL,
+  ELEVENLABS_VOICE,
+  createElevenLabsTextToSpeech,
+  elevenLabsFromEnv,
+  type ElevenLabsTextToSpeechOptions,
+  type TtsConnect,
+  type TtsSocket,
+} from "./voice/elevenlabs";
+export {
   createFakeCallAudio,
   createFakeConversation,
   createFakeDialer,
