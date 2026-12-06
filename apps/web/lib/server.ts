@@ -497,7 +497,7 @@ const voiceDeps = (): VoiceDeps => ({
   storage: storage(),
   linkKey: linkKey(),
   secret: voiceSecret(),
-  appBase: appUrl() || "bojen.app",
+  appBase: appUrl() || "bojen.site",
 });
 
 const VOICE_TOOL_RUNNERS: Record<
