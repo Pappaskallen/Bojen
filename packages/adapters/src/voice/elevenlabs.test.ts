@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ELEVENLABS_TONE,
   ELEVENLABS_VOICE,
   createElevenLabsTextToSpeech,
   elevenLabsFromEnv,
@@ -64,7 +65,13 @@ describe("ElevenLabs text to speech", () => {
     expect(server.sent).toEqual([
       { voices: [ELEVENLABS_VOICE], xi_api_key: "k" },
       {
-        inputs: [{ text: "Hej Pelle.", voice_id: ELEVENLABS_VOICE, new_turn: true }],
+        inputs: [
+          {
+            text: `${ELEVENLABS_TONE} Hej Pelle.`,
+            voice_id: ELEVENLABS_VOICE,
+            new_turn: true,
+          },
+        ],
         close_socket: true,
       },
     ]);
