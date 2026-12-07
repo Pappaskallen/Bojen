@@ -15,6 +15,11 @@ import type { TextToSpeech } from "@bojen/core";
  */
 export const ELEVENLABS_VOICE = "cLAH1kXlkAivJHxCW601";
 export const ELEVENLABS_MODEL = "eleven_v4_turbo";
+/**
+ * How Olivia should sound, as a v4 audio tag before each sentence; the tag is not read aloud.
+ * Robert found her a little bothered-sounding and chose this tone from samples (2026-12-07).
+ */
+export const ELEVENLABS_TONE = "[calm, friendly, confident]";
 const ENDPOINT = "wss://api.elevenlabs.io/v1/text-to-dialogue/stream-input";
 
 /** The little of a WebSocket the adapter needs, so that tests can give a fake one. */
@@ -55,6 +60,8 @@ export interface ElevenLabsTextToSpeechOptions {
   apiKey: string;
   voiceId?: string;
   model?: string;
+  /** An audio tag before each sentence, or "" for none; `ELEVENLABS_TONE` by default. */
+  tone?: string;
   /** Opens the WebSocket; Node's own unless a test gives another. */
   connect?: TtsConnect;
 }
@@ -71,6 +78,7 @@ export function elevenLabsUrl(model = ELEVENLABS_MODEL): string {
 export function createElevenLabsTextToSpeech(options: ElevenLabsTextToSpeechOptions): TextToSpeech {
   const connect = options.connect ?? connectWebSocket;
   const voice = options.voiceId ?? ELEVENLABS_VOICE;
+  const tone = options.tone ?? ELEVENLABS_TONE;
   return {
     async *synthesize(text, signal) {
       if (signal?.aborted || !text.trim()) return;
@@ -92,7 +100,7 @@ export function createElevenLabsTextToSpeech(options: ElevenLabsTextToSpeechOpti
           socket.send(JSON.stringify({ voices: [voice], xi_api_key: options.apiKey }));
           socket.send(
             JSON.stringify({
-              inputs: [{ text, voice_id: voice, new_turn: true }],
+              inputs: [{ text: tone ? `${tone} ${text}` : text, voice_id: voice, new_turn: true }],
               close_socket: true,
             }),
           );
@@ -157,5 +165,6 @@ export function elevenLabsFromEnv(env: NodeJS.ProcessEnv = process.env): TextToS
     apiKey,
     ...(env.ELEVENLABS_VOICE_ID ? { voiceId: env.ELEVENLABS_VOICE_ID } : {}),
     ...(env.ELEVENLABS_MODEL ? { model: env.ELEVENLABS_MODEL } : {}),
+    ...(env.ELEVENLABS_TONE ? { tone: env.ELEVENLABS_TONE } : {}),
   });
 }

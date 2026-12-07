@@ -54,6 +54,7 @@ export {
 } from "./voice/azure";
 export {
   ELEVENLABS_MODEL,
+  ELEVENLABS_TONE,
   ELEVENLABS_VOICE,
   createElevenLabsTextToSpeech,
   elevenLabsFromEnv,
