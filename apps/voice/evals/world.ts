@@ -35,7 +35,14 @@ const FIRST_FREE = Date.UTC(2027, 3, 21);
  */
 function freeTimes(earliest: unknown) {
   const asked = typeof earliest === "string" ? Date.parse(`${earliest}T00:00:00Z`) : NaN;
-  const from = Number.isNaN(asked) || asked < Date.UTC(2026, 11, 1) ? FIRST_FREE : asked;
+  if (Number.isNaN(asked)) return timesFrom(FIRST_FREE);
+  // "September" asked in December means next September: a date gone by moves a year on.
+  const date = new Date(asked);
+  while (date.getTime() < Date.UTC(2026, 11, 1)) date.setUTCFullYear(date.getUTCFullYear() + 1);
+  return timesFrom(date.getTime());
+}
+
+function timesFrom(from: number) {
   return [
     { offset: 0, fonster: "08–12", marinadag: true },
     { offset: 1, fonster: "12–16", marinadag: false },

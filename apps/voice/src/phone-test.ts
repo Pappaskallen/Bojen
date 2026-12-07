@@ -23,10 +23,25 @@ import {
   elevenLabsSpeechFromEnv,
   realtimeCallerAddress,
 } from "@bojen/adapters";
+import type { SpeechToText } from "@bojen/core";
 import { WebSocketServer } from "ws";
 import { SCENARIOS } from "../evals/scenarios";
 import { createEvalWorld } from "../evals/world";
 import { handleCall } from "./call";
+
+/** Prints what the speech to text hears, partial and final, with seconds since the call began. */
+function heard(stt: SpeechToText): SpeechToText {
+  return {
+    async *transcripts(audio) {
+      const start = Date.now();
+      for await (const t of stt.transcripts(audio)) {
+        const at = ((Date.now() - start) / 1000).toFixed(1);
+        console.log(`    [${at} s] ${t.final ? "hörde" : "hör…"}: ${t.text}`);
+        yield t;
+      }
+    },
+  };
+}
 
 function option(name: string) {
   const at = process.argv.indexOf(name);
@@ -76,7 +91,7 @@ function main() {
       const result = await handleCall({
         tools: world.tools,
         model,
-        stt: ears ?? speech.stt,
+        stt: heard(ears ?? speech.stt),
         tts: voice ?? speech.tts,
         audio: call,
         to: hello.to,

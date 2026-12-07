@@ -21,8 +21,14 @@ export interface CallLog {
   turns: { caller: string; agent: string; interrupted: boolean }[];
 }
 
-/** Interim words shorter than this are noise, not the caller talking over the agent. */
-const BARGE_IN_CHARS = 3;
+/**
+ * The caller talks over the agent when the interim text has at least two words and has come
+ * twice. A single word on its own is often noise or the agent's own voice heard back: Scribe
+ * can make up a word such as "Karlslund." from line noise. A real one-word answer ("Nej")
+ * still stops the agent when it becomes final, about half a second later.
+ */
+const BARGE_IN_WORDS = 2;
+const BARGE_IN_INTERIMS = 2;
 
 export async function runCall(input: {
   audio: CallAudio;
@@ -159,13 +165,18 @@ export async function runCall(input: {
   const opening = new AbortController().signal;
   await say(prepare(input.firstLine, opening), opening);
 
+  let interims = 0;
   for await (const t of input.stt.transcripts(input.audio.incoming)) {
     const words = t.text.trim();
     if (!t.final) {
+      if (!words) continue;
+      interims++;
       // The caller talks over the answer: stop speaking and thinking at once.
-      if (current && words.length >= BARGE_IN_CHARS) current.controller.abort();
+      const talking = interims >= BARGE_IN_INTERIMS && words.split(/\s+/).length >= BARGE_IN_WORDS;
+      if (current && talking) current.controller.abort();
       continue;
     }
+    interims = 0;
     if (!words) continue;
     if (current) {
       current.controller.abort();
