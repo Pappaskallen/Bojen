@@ -32,10 +32,21 @@ export const PROMPT_FILE = new URL("../prompts/system.sv.md", import.meta.url);
 
 const MODE: Record<string, string> = { water: "i sjön", land: "på land", indoor: "inomhus" };
 
+/**
+ * A name in the Swedish genitive: "Jonas Båtservices", "Storm Teknik AB:s" after an
+ * abbreviation or a figure, and no extra s after s, x or z ("Båtfix" stays as it is).
+ */
+export function genitive(name: string): string {
+  const n = name.trim();
+  if (/(?:\b[A-ZÅÄÖ]{2,}|\d)$/.test(n)) return `${n}:s`;
+  if (/[sxz]$/i.test(n)) return n;
+  return `${n}s`;
+}
+
 /** The first line, word for word (spec 8.2), said by the system before the model answers. */
 export function firstLine(f: FirmFacts): string {
   const hello = f.halsning ?? `Hej och välkommen till ${f.firma}`;
-  return `${hello}. Jag är ${f.firma}s digitala assistent, och samtalet spelas in så att vi kan hjälpa dig. Vad gäller det?`;
+  return `${hello}. Jag är ${genitive(f.firma)} digitala assistent, och samtalet spelas in så att vi kan hjälpa dig. Vad gäller det?`;
 }
 
 /** The firm's part of the prompt, with every placeholder filled. */

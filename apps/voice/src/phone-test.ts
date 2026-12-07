@@ -2,7 +2,7 @@
  * Real test calls without a server (byggplan step 6.2b, decided with Robert 2026-12-06):
  * 46elks Realtime Voice opens a WebSocket to this computer for each call (through a tunnel),
  * and the agent answers with Azure Speech and Claude as the test firm of the eval suite
- * ("Skärgårdens Båtservice"). Its tools answer from the suite's world, so nothing reaches a
+ * ("Storm Teknik AB"). Its tools answer from the suite's world, so nothing reaches a
  * database or admin, and no sms goes out. Each call costs about 15 öre a minute at 46elks
  * plus a little Claude.
  *
@@ -19,6 +19,8 @@ import {
   createClaudeConversation,
   ELKS_REALTIME_ADDRESSES,
   createElksRealtimeCall,
+  elevenLabsFromEnv,
+  elevenLabsSpeechFromEnv,
   realtimeCallerAddress,
 } from "@bojen/adapters";
 import { WebSocketServer } from "ws";
@@ -35,6 +37,9 @@ function main() {
   const envFile = fileURLToPath(new URL("../../../.env.local", import.meta.url));
   if (existsSync(envFile)) process.loadEnvFile(envFile);
   const speech = azureSpeechFromEnv();
+  // ElevenLabs speaks and listens (Scribe) when its key is there (Robert's choice, 2026-12-06).
+  const voice = elevenLabsFromEnv();
+  const ears = elevenLabsSpeechFromEnv();
   if (!speech) throw new Error("AZURE_SPEECH_KEY must be set in .env.local");
   if (!process.env.ANTHROPIC_API_KEY)
     throw new Error("ANTHROPIC_API_KEY must be set in .env.local");
@@ -71,8 +76,8 @@ function main() {
       const result = await handleCall({
         tools: world.tools,
         model,
-        stt: speech.stt,
-        tts: speech.tts,
+        stt: ears ?? speech.stt,
+        tts: voice ?? speech.tts,
         audio: call,
         to: hello.to,
         from: hello.from,
@@ -94,7 +99,9 @@ function main() {
     });
   });
   server.listen(port, () => {
-    console.info(`[samtal] Lyssnar på ws://localhost:${String(port)} som ${scenario.id}.`);
+    console.info(
+      `[samtal] Lyssnar på ws://localhost:${String(port)} som ${scenario.id}, röst ${voice ? "ElevenLabs" : "Azure"}, öron ${ears ? "Scribe" : "Azure"}.`,
+    );
   });
 }
 
