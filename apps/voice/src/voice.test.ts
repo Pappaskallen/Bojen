@@ -313,7 +313,8 @@ describe("a call", () => {
       stt: createFakeSpeechToText(
         [
           { text: "Vilka tider har ni", final: true },
-          { text: "onsdag", final: false },
+          { text: "nej vänta", final: false },
+          { text: "nej vänta onsdag", final: false },
           { text: "Onsdag", final: true },
         ],
         { delayMs: 30 },
@@ -325,6 +326,28 @@ describe("a call", () => {
     expect(result.turns[0]).toMatchObject({ caller: "Vilka tider har ni", interrupted: true });
     expect(audio.heard).not.toContain("Vilken passar?");
     expect(audio.heard.at(-1)).toBe("Onsdag, då bokar jag den.");
+  });
+});
+
+describe("noise on the line", () => {
+  it("does not stop the agent for a single made-up word", async () => {
+    const audio = createFakeCallAudio();
+    const result = await runCall({
+      audio,
+      stt: createFakeSpeechToText(
+        [
+          { text: "Vilka tider har ni", final: true },
+          { text: "Karlslund.", final: false },
+          { text: "Karlslund.", final: false },
+        ],
+        { delayMs: 10 },
+      ),
+      tts: createFakeTextToSpeech({ delayMs: 20 }),
+      agent: agent(createFakeConversation([text("Vi har tisdag och onsdag. Vilken passar?")])),
+      firstLine: "Hej.",
+    });
+    expect(result.turns[0]).toMatchObject({ interrupted: false });
+    expect(audio.heard).toEqual(["Hej.", "Vi har tisdag och onsdag.", "Vilken passar?"]);
   });
 });
 
