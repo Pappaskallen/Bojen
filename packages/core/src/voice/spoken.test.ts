@@ -48,6 +48,20 @@ describe("figures read aloud", () => {
     );
   });
 
+  it("says boat models as the trade does, and engines by their size", () => {
+    expect(spokenText("Okej, en Flipper 840.")).toBe("Okej, en Flipper åtta fyrtio.");
+    expect(spokenText("En Princess 440")).toBe("En Princess fyra fyrtio");
+    expect(spokenText("Jeanneau Merry Fisher 795")).toBe("Jeanneau Merry Fisher sju nittiofem");
+    expect(spokenText("Flipper 805 och Flipper 600")).toBe(
+      "Flipper åtta noll fem och Flipper sexhundra",
+    );
+    expect(spokenText("Princess 44")).toBe("Princess fyrtiofyra");
+    expect(spokenText("Mercury 150")).toBe("Mercury hundrafemtio");
+    expect(spokenText("Yamaha F150")).toBe("Yamaha F hundrafemtio");
+    expect(spokenText("Volvo Penta D4-300")).toBe("Volvo Penta D4-trehundra");
+    expect(spokenText("Mercruiser 5.0")).toBe("Mercruiser fem komma noll");
+  });
+
   it("leaves text without figures alone", () => {
     expect(spokenText("Tack, Kalle.")).toBe("Tack, Kalle.");
   });

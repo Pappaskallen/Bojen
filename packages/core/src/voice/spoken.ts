@@ -100,6 +100,67 @@ export function ordinalWords(n: number): string {
 
 const digitWords = (digits: string) => [...digits].map((d) => ONES[Number(d)] ?? d).join(" ");
 
+/**
+ * Boat makes whose models are numbers. Engine makes are not here: a "Mercury 150" is
+ * "hundrafemtio", but a "Flipper 840" is "åtta fyrtio" (Robert, 2026-12-07).
+ */
+const BOAT_MAKES = [
+  "Flipper",
+  "Princess",
+  "Buster",
+  "Nimbus",
+  "Bavaria",
+  "Hallberg-Rassy",
+  "Albin",
+  "Ryds",
+  "Linder",
+  "Windy",
+  "Fairline",
+  "Sunseeker",
+  "Bayliner",
+  "Chaparral",
+  "Azimut",
+  "Jeanneau",
+  "Beneteau",
+  "Sea Ray",
+  "Uttern",
+  "Anytec",
+  "Axopar",
+  "XO",
+  "Marex",
+  "Nord Star",
+  "Sargo",
+  "Targa",
+  "Aquador",
+  "Finnmaster",
+  "Yamarin",
+  "Askeladden",
+  "Quicksilver",
+  "Cobra",
+  "Grandezza",
+  "Galeon",
+  "Sealine",
+  "Delta",
+  "Storebro",
+  "Coronet",
+  "Maxi",
+  "Saga",
+];
+
+/** A boat model of three figures as one says it: 840 is "åtta fyrtio", 805 "åtta noll fem". */
+export function boatModelWords(digits: string): string {
+  const head = ONES[Number(digits[0])] ?? "";
+  const tail = Number(digits.slice(1));
+  if (tail === 0) return numberWords(Number(digits));
+  return tail < 10 ? `${head} noll ${ONES[tail] ?? ""}` : `${head} ${numberWords(tail)}`;
+}
+
+/** "Flipper 840", "Jeanneau Merry Fisher 795": a make, at most two model words, three figures. */
+const BOAT_MODEL = new RegExp(
+  `\\b((?:${BOAT_MAKES.join("|")})(?:\\s+[A-Za-zÅÄÖåäö-]+){0,2}?\\s+)(\\d{3})(?![\\d,.:]\\d|\\d|[A-Za-zÅÄÖåäö])`,
+  "gi",
+);
+
 /** The text with its figures as words, ready for text to speech. */
 export function spokenText(text: string): string {
   return (
@@ -112,6 +173,8 @@ export function spokenText(text: string): string {
           ", ",
         );
       })
+      // Boat models: "Flipper 840" is "Flipper åtta fyrtio".
+      .replace(BOAT_MODEL, (_, make: string, digits: string) => make + boatModelWords(digits))
       // Thousands written with a space: "2 950 kronor".
       .replace(/(?<!\d)(\d{1,3})(?: (\d{3}))+(?!\d)/g, (m) => m.replace(/ /g, ""))
       // Times: "08:30" and "kl. 8.30".
@@ -125,10 +188,20 @@ export function spokenText(text: string): string {
         Number(d) >= 1 && Number(d) <= 31 ? ordinalWords(Number(d)) : d,
       )
       // Ranges: "08–12" is "åtta till tolv".
-      .replace(/(\d+)\s*[–-]\s*(\d+)/g, "$1 till $2")
+      .replace(/(?<![A-Za-zÅÄÖåäö\d])(\d+)\s*[–-]\s*(\d+)/g, "$1 till $2")
+      // An engine model of letters and figures: "F150" is "F hundrafemtio"; "D4" stays.
+      .replace(
+        /\b([A-ZÅÄÖ]{1,2})(\d{2,3})\b/g,
+        (_, l: string, d: string) => `${l} ${numberWords(Number(d))}`,
+      )
       // Decimals: "2,5" is "två komma fem".
       .replace(/(\d+),(\d+)/g, (_, a: string, b: string) => `${a} komma ${digitWords(b)}`)
-      // What is left is a number, unless it is part of a model name like "D4".
-      .replace(/(?<![A-Za-zÅÄÖåäö])\d+(?![A-Za-zÅÄÖåäö])/g, (d) => numberWords(Number(d)))
+      // An engine size: "Mercruiser 5.0" is "fem komma noll" (times were taken above).
+      .replace(
+        /(?<![\d.])(\d)\.(\d)(?![\d.])/g,
+        (_, a: string, b: string) => `${a} komma ${digitWords(b)}`,
+      )
+      // What is left is a number, unless it is part of a model name like "D4" or "F150".
+      .replace(/(?<![A-Za-zÅÄÖåäö\d])\d+(?![A-Za-zÅÄÖåäö\d])/g, (d) => numberWords(Number(d)))
   );
 }
