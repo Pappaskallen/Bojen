@@ -312,6 +312,20 @@ describe("a call", () => {
     expect(audio.heard).toEqual(["Hej.", "Något mer?", "Länken är skickad."]);
   });
 
+  it("says the first sentence at once and the rest of the answer as one piece", async () => {
+    const audio = createFakeCallAudio();
+    await runCall({
+      audio,
+      stt: createFakeSpeechToText([{ text: "Jag vill boka", final: true }], { delayMs: 20 }),
+      tts: createFakeTextToSpeech(),
+      agent: agent(
+        createFakeConversation([text("Okej, på land. Vad vill du ha gjort? Vårservice?")]),
+      ),
+      firstLine: "Hej.",
+    });
+    expect(audio.heard).toEqual(["Hej.", "Okej, på land.", "Vad vill du ha gjort? Vårservice?"]);
+  });
+
   it("stops talking when the caller talks over it (barge-in)", async () => {
     const tts = createFakeTextToSpeech({ delayMs: 40 });
     const audio = createFakeCallAudio();

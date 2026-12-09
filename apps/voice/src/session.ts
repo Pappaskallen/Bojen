@@ -126,14 +126,30 @@ export async function runCall(input: {
     let speaking = Promise.resolve();
     let streamed = false;
     let askedForMore = false;
+    let started = false;
+    let rest: string[] = [];
+    const voice = (text: string) => {
+      const sound = prepare(text, signal);
+      speaking = speaking.then(() => (signal.aborted ? undefined : say(sound, signal, firstSound)));
+    };
+    // The first sentence is spoken at once; the rest of the answer is voiced as one piece,
+    // so it flows like speech instead of sentences read out one by one.
     const speak = (sentence: string) => {
       // The model sometimes asks "Något mer?" twice in one answer; say it once.
       if (/^något mer\b/i.test(sentence)) {
         if (askedForMore) return;
         askedForMore = true;
       }
-      const sound = prepare(sentence, signal);
-      speaking = speaking.then(() => (signal.aborted ? undefined : say(sound, signal, firstSound)));
+      if (started) {
+        rest.push(sentence);
+        return;
+      }
+      started = true;
+      voice(sentence);
+    };
+    const flush = () => {
+      if (rest.length) voice(rest.join(" "));
+      rest = [];
     };
     const done = (async () => {
       let answer = "";
@@ -153,6 +169,7 @@ export async function runCall(input: {
           // A turn that was not streamed (a fallback line) is spoken whole.
           if (!streamed && answer) speak(answer);
           buffer = "";
+          flush();
         }
         await speaking;
       } finally {

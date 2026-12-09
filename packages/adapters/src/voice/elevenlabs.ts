@@ -17,9 +17,10 @@ export const ELEVENLABS_VOICE = "cLAH1kXlkAivJHxCW601";
 export const ELEVENLABS_MODEL = "eleven_v4_turbo";
 /**
  * How Olivia should sound, as a v4 audio tag before each sentence; the tag is not read aloud.
- * Robert found her a little bothered-sounding and chose this tone from samples (2026-12-07).
+ * A mood tag made her sound like an advert; Robert chose no mood and a slightly faster pace
+ * from samples (2026-12-09). The tag shortens speech by about 7 %.
  */
-export const ELEVENLABS_TONE = "[calm, friendly, confident]";
+export const ELEVENLABS_TONE = "[speaking slightly faster]";
 const ENDPOINT = "wss://api.elevenlabs.io/v1/text-to-dialogue/stream-input";
 
 /** The little of a WebSocket the adapter needs, so that tests can give a fake one. */

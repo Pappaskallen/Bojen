@@ -86,3 +86,4 @@ En rad per avslutat steg i byggplanen: datum, steg, vad som gjordes, eventuella 
 - 2026-12-07 – Olivia talar med tonläget [calm, friendly, confident] (en v4-ljudtagg före varje mening, som inte läses upp). Robert valde det från ljudprov eftersom hon lät lite besvärad. Kan ändras med `ELEVENLABS_TONE`.
 - 2026-12-07 – Prompten: inspelningen stängs bara av när kunden nämner den (ett felhört "hej" blev "nej" och stängde av den), och liknande platsnamn ("Logsta", "Slotts marina") prövas mot kända marinor som Slagsta.
 - 2026-12-09 – Ett nummer som sägs i två andetag når agenten som ett, Caterpillar i ordlistan ("katapult"), och en ny kund som inte gillar tiden får ett meddelande i stället för "ring igen".
+- 2026-12-09 – Rösten låter mer som vardagligt tal: ingen stämningstagg och lite snabbare, resten av svaret sägs som en replik efter första meningen, och agenten upprepar inte kunden och föreslår en tid i taget.
