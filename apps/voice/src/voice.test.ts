@@ -210,6 +210,20 @@ describe("the agent", () => {
     // The booking is in the history, so the model knows it next turn.
     expect(JSON.stringify(a.messages)).toContain("v9");
   });
+
+  it("keeps the words of a turn cut short before any tool ran, so a number said in two parts is whole", async () => {
+    const controller = new AbortController();
+    const model = createFakeConversation(
+      [text("Jag fick bara fyra siffror."), text("Tack, 0799 222005.")],
+      { delayMs: 10 },
+    );
+    const a = agent(model);
+    const first = a.reply("0799.", { signal: controller.signal, onText: () => controller.abort() });
+    expect(await first).toBe("");
+    expect(a.messages).toEqual([]);
+    expect(await a.reply("222005.")).toBe("Tack, 0799 222005.");
+    expect(JSON.stringify(model.calls[1]?.messages.at(-1))).toContain("0799. 222005.");
+  });
 });
 
 describe("a call", () => {

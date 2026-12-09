@@ -85,3 +85,4 @@ En rad per avslutat steg i byggplanen: datum, steg, vad som gjordes, eventuella 
 - 2026-12-07 – När en bokning väntar på godkännande säger agenten nu "Bokningen är skapad och väntar på besked från Christian", med "och" i stället för "men" (Roberts önskan). Ljudprov på Olivia med olika tonlägen ligger i ljudprov/olivia (utanför git).
 - 2026-12-07 – Olivia talar med tonläget [calm, friendly, confident] (en v4-ljudtagg före varje mening, som inte läses upp). Robert valde det från ljudprov eftersom hon lät lite besvärad. Kan ändras med `ELEVENLABS_TONE`.
 - 2026-12-07 – Prompten: inspelningen stängs bara av när kunden nämner den (ett felhört "hej" blev "nej" och stängde av den), och liknande platsnamn ("Logsta", "Slotts marina") prövas mot kända marinor som Slagsta.
+- 2026-12-09 – Ett nummer som sägs i två andetag når agenten som ett, Caterpillar i ordlistan ("katapult"), och en ny kund som inte gillar tiden får ett meddelande i stället för "ring igen".

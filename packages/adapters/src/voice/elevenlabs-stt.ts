@@ -54,6 +54,7 @@ export const SCRIBE_KEYTERMS = [
   "Tohatsu",
   "Yanmar",
   "Cummins",
+  "Caterpillar",
   "Nanni",
   "Princess",
   "Buster",
