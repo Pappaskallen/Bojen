@@ -83,10 +83,13 @@ export {
 } from "./voice/fake";
 export {
   POSTCALL_MODEL,
+  createClaudeCallReviewer,
   createClaudeNameplateReader,
   createClaudeSummarizer,
+  createFakeCallReviewer,
   createFakeNameplateReader,
   createFakeSummarizer,
+  type FakeCallReviewer,
   type FakeNameplateReader,
   type FakeSummarizer,
   type PostCallOptions,

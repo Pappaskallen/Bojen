@@ -4,7 +4,7 @@
  * agent runs against fakes in tests and the simulator, and against Claude, Azure and LiveKit
  * in a real call.
  */
-import { callNudge, type CallDialer } from "@bojen/core";
+import { callNudge, hintNote, makeHints, type CallDialer } from "@bojen/core";
 import type {
   ConversationBlock,
   ConversationMessage,
@@ -74,11 +74,9 @@ export function createCallAgent(input: {
       alreadyNudged: nudged,
     });
     if (nudge) nudged = true;
-    const said = nudge
-      ? `${heard}
-
-${nudge}`
-      : heard;
+    // A make the speech recognition likely misheard ("katapult": Caterpillar) comes as a note.
+    const hint = hintNote(makeHints(words));
+    const said = [heard, hint, nudge].filter(Boolean).join("\n\n");
     // What the turn adds stays apart until it is whole: a turn cut short leaves no half.
     const turn: ConversationMessage[] = pendingOpening
       ? [

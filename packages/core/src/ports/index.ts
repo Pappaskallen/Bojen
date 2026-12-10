@@ -81,6 +81,12 @@ export interface CallSummarizer {
   summarize(transcript: string): Promise<unknown>;
 }
 
+/** The call reviewed for us who build the receptionist: mishearings and odd replies (Sonnet 5.5). */
+export interface CallReviewer {
+  readonly name: string;
+  review(transcript: string): Promise<unknown>;
+}
+
 /** A type plate read from a picture (step 6.3): Sonnet 5.5 with vision, or a fake. */
 export interface NameplateReader {
   readonly name: string;

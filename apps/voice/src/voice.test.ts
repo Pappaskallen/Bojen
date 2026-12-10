@@ -211,6 +211,17 @@ describe("the agent", () => {
     expect(JSON.stringify(a.messages)).toContain("v9");
   });
 
+  it("tells the model which make a misheard word likely was, and nothing when all is heard right", async () => {
+    const model = createFakeConversation([text("Var det Caterpillar?"), text("Okej.")]);
+    const a = agent(model);
+    await a.reply("Inombordare, katapult.");
+    expect(JSON.stringify(model.calls[0]?.messages.at(-1))).toContain(
+      '\\"katapult\\" är troligen motormärket Caterpillar',
+    );
+    await a.reply("Ja, Caterpillar.");
+    expect(JSON.stringify(model.calls[1]?.messages.at(-1))).not.toContain("Systemnotis");
+  });
+
   it("keeps the words of a turn cut short before any tool ran, so a number said in two parts is whole", async () => {
     const controller = new AbortController();
     const model = createFakeConversation(

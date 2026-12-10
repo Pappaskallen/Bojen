@@ -5,6 +5,7 @@
  * in their groups, ranges get "till", a day before a month is an ordinal, and an amount is a
  * number. The transcript keeps the figures; only the sound changes.
  */
+import { MARINE_BOAT_MAKES } from "../catalog/marine";
 
 const ONES = [
   "noll",
@@ -101,51 +102,11 @@ export function ordinalWords(n: number): string {
 const digitWords = (digits: string) => [...digits].map((d) => ONES[Number(d)] ?? d).join(" ");
 
 /**
- * Boat makes whose models are numbers. Engine makes are not here: a "Mercury 150" is
- * "hundrafemtio", but a "Flipper 840" is "åtta fyrtio" (Robert, 2026-12-07).
+ * Boat makes, from the catalog, whose three-figure models are said in two parts. Engine makes
+ * are not here: a "Mercury 150" is "hundrafemtio", but a "Flipper 840" is "åtta fyrtio"
+ * (Robert, 2026-12-07).
  */
-const BOAT_MAKES = [
-  "Flipper",
-  "Princess",
-  "Buster",
-  "Nimbus",
-  "Bavaria",
-  "Hallberg-Rassy",
-  "Albin",
-  "Ryds",
-  "Linder",
-  "Windy",
-  "Fairline",
-  "Sunseeker",
-  "Bayliner",
-  "Chaparral",
-  "Azimut",
-  "Jeanneau",
-  "Beneteau",
-  "Sea Ray",
-  "Uttern",
-  "Anytec",
-  "Axopar",
-  "XO",
-  "Marex",
-  "Nord Star",
-  "Sargo",
-  "Targa",
-  "Aquador",
-  "Finnmaster",
-  "Yamarin",
-  "Askeladden",
-  "Quicksilver",
-  "Cobra",
-  "Grandezza",
-  "Galeon",
-  "Sealine",
-  "Delta",
-  "Storebro",
-  "Coronet",
-  "Maxi",
-  "Saga",
-];
+const BOAT_MAKES = MARINE_BOAT_MAKES.map((m) => m.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&"));
 
 /** A boat model of three figures as one says it: 840 is "åtta fyrtio", 805 "åtta noll fem". */
 export function boatModelWords(digits: string): string {

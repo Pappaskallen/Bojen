@@ -1,35 +1,8 @@
-/** Suggestions for the boat form (W2 "märkeslistor"). Free text is always allowed. */
-export const BOAT_MAKES = [
-  "Anytec",
-  "Aquador",
-  "Askeladden",
-  "Bayliner",
-  "Bella",
-  "Buster",
-  "Finnmaster",
-  "Flipper",
-  "Grandezza",
-  "Linder",
-  "Marex",
-  "Nimbus",
-  "Quicksilver",
-  "Ryds",
-  "Saga",
-  "Sea Ray",
-  "Uttern",
-  "Windy",
-  "XO",
-  "Yamarin",
-] as const;
+import { MARINE_BOAT_MAKES, MARINE_ENGINE_MAKES } from "./marine";
 
-export const ENGINE_MAKES = [
-  "Evinrude",
-  "Honda",
-  "Mercury",
-  "MerCruiser",
-  "Suzuki",
-  "Tohatsu",
-  "Volvo Penta",
-  "Yamaha",
-  "Yanmar",
-] as const;
+const sorted = (names: readonly string[]) => [...names].sort((a, b) => a.localeCompare(b, "sv"));
+
+/** Suggestions for the boat form (W2 "märkeslistor"), from the catalog. Free text is always allowed. */
+export const BOAT_MAKES: readonly string[] = sorted(MARINE_BOAT_MAKES);
+
+export const ENGINE_MAKES: readonly string[] = sorted(MARINE_ENGINE_MAKES);

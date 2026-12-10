@@ -82,6 +82,7 @@ export type {
   ReportWriter,
   Transcriber,
   CallSummarizer,
+  CallReviewer,
   NameplateReader,
   GeocodeResult,
   Geocoder,
@@ -95,6 +96,13 @@ export type {
   FortnoxTokens,
 } from "./ports";
 export { BOAT_MAKES, ENGINE_MAKES } from "./catalog/brands";
+export {
+  MARINE_BOAT_MAKES,
+  MARINE_ENGINE_MAKES,
+  MARINE_MAKES,
+  type MarineMake,
+} from "./catalog/marine";
+export { hintNote, makeHints, soundKey, type MakeHint } from "./voice/hints";
 export { modeTimeline } from "./booking/modes";
 export {
   DEFAULT_APPROVAL,
@@ -381,3 +389,16 @@ export {
   type RateLimiter,
 } from "./limits/rateLimit";
 export { numberWords, ordinalWords, spokenText } from "./voice/spoken";
+export {
+  FINDING_KINDS,
+  FIX_TARGETS,
+  REVIEW_FINDINGS,
+  normaliseReview,
+  reviewText,
+  reviewTranscript,
+  type CallReview,
+  type FindingKind,
+  type FixTarget,
+  type ReviewFinding,
+  type ReviewTurn,
+} from "./voice/review";

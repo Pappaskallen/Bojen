@@ -11,11 +11,12 @@
  * Only 46elks' addresses may connect (`--any` lets anyone, for a local try). The keys come
  * from `.env.local` and are never printed.
  */
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import {
   azureSpeechFromEnv,
+  createClaudeCallReviewer,
   createClaudeConversation,
   ELKS_REALTIME_ADDRESSES,
   createElksRealtimeCall,
@@ -23,7 +24,14 @@ import {
   elevenLabsSpeechFromEnv,
   realtimeCallerAddress,
 } from "@bojen/adapters";
-import type { SpeechToText } from "@bojen/core";
+import {
+  normaliseReview,
+  reviewText,
+  reviewTranscript,
+  type CallReviewer,
+  type ReviewTurn,
+  type SpeechToText,
+} from "@bojen/core";
 import { WebSocketServer } from "ws";
 import { SCENARIOS } from "../evals/scenarios";
 import { createEvalWorld } from "../evals/world";
@@ -48,6 +56,32 @@ function option(name: string) {
   return at >= 0 ? process.argv[at + 1] : undefined;
 }
 
+/**
+ * Sonnet reads the call afterwards and lists mishearings, misunderstandings and replies that
+ * sound read out, each with what to change (Robert's wish, 2026-12-10). The review is printed
+ * and kept in `granskning/` (git-ignored), so the fixes can be made between calls.
+ */
+async function review(
+  reviewer: CallReviewer,
+  callId: string,
+  turns: readonly ReviewTurn[],
+  p90: number | null,
+) {
+  const transcript = reviewTranscript(turns);
+  const found = normaliseReview(await reviewer.review(transcript));
+  const text = reviewText(found);
+  console.info(`[granskning]\n${text}`);
+  const dir = fileURLToPath(new URL("../../../granskning/", import.meta.url));
+  mkdirSync(dir, { recursive: true });
+  const day = new Date().toISOString().slice(0, 16).replace(":", "");
+  const file = `${dir}${day}-${callId.slice(-6)}.md`;
+  writeFileSync(
+    file,
+    `# Samtal ${day}\n\nSvarstid p90: ${String(p90 ?? "-")} ms\n\n## Granskning\n\n${text}\n\n## Utskrift\n\n${transcript}\n`,
+  );
+  console.info(`[granskning] Sparad i ${file}`);
+}
+
 function main() {
   const envFile = fileURLToPath(new URL("../../../.env.local", import.meta.url));
   if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -65,6 +99,7 @@ function main() {
   const port = Number(option("--port") ?? 8095);
   const anyone = process.argv.includes("--any");
   const model = createClaudeConversation();
+  const reviewer = createClaudeCallReviewer();
 
   const server = createServer((_, res) => {
     res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
@@ -108,6 +143,7 @@ function main() {
       console.info(
         `[samtal] Svarstid per tur: ${result?.latencies.join(", ") ?? "-"} ms, p90 ${String(result?.p90 ?? "-")} ms.`,
       );
+      if (result?.turns.length) await review(reviewer, hello.callid, result.turns, result.p90);
     })().catch((error: unknown) => {
       console.error("[samtal] Fel:", error instanceof Error ? error.message : error);
       ws.close();
