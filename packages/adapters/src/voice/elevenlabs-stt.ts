@@ -94,11 +94,11 @@ export const SCRIBE_KEYTERMS = [
   "Hanse",
   "Dufour",
   "Torqeedo",
-  "Vetus",
   // Marinas and places
   "Bullandö",
   "Karlslund",
   "Slagsta",
+  "Botkyrka",
   "Saltsjöbaden",
   "Värmdö",
   "Ingarö",
