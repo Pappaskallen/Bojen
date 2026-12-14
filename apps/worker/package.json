@@ -21,7 +21,7 @@
     "@bojen/adapters": "workspace:*",
     "@bojen/core": "workspace:*",
     "@bojen/db": "workspace:*",
-    "graphile-worker": "0.18.0"
+    "graphile-worker": "0.18.1"
   },
   "devDependencies": {
     "drizzle-orm": "0.45.4",
