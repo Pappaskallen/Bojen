@@ -29,6 +29,6 @@
   "devDependencies": {
     "@bojen/adapters": "workspace:*",
     "drizzle-kit": "0.31.11",
-    "tsx": "4.23.15"
+    "tsx": "4.23.16"
   }
 }
