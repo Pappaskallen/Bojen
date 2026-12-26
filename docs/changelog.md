@@ -90,3 +90,4 @@ En rad per avslutat steg i byggplanen: datum, steg, vad som gjordes, eventuella 
 - 2026-12-10 – Granskning efter varje testsamtal: Sonnet listar felhörningar, missförstånd och uppläst-låtande repliker med åtgärd, i loggen och i `granskning/`. Prompten frågar vad som passar vid ett nej till en tid och dubbelkollar ett tveksamt ja.
 - 2026-12-10 – Katalog över båt- och motormärken med modeller och vanliga felhörningar (`core/catalog/marine.ts`); agenten får en notis när ett ord troligen var ett märke ("katapult" → Caterpillar), formulärets märkeslistor och uttalet hämtar från katalogen, och Scribes ordlista har 17 märken till.
 - 2026-12-11 – Agenten frågar "Står båten på land eller ligger den i vattnet?", håller fast vid en marina kunden redan sagt och tar emot ett rättat namn.
+- 2026-12-26 – `pnpm --filter @bojen/voice phone-test:up` startar testservern med en tunnel och pekar 46elks dit själv, och startar om tunneln om den stängs.

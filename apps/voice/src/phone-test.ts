@@ -6,8 +6,10 @@
  * database or admin, and no sms goes out. Each call costs about 15 öre a minute at 46elks
  * plus a little Claude.
  *
- *   pnpm --filter @bojen/voice phone-test [scenario] [--port 8095] [--any]
+ *   pnpm --filter @bojen/voice phone-test [scenario] [--port 8095] [--any] [--tunnel]
  *
+ * `--tunnel` starts a Cloudflare quick tunnel and points the 46elks websocket number at it, so
+ * one command is enough after the computer has restarted.
  * Only 46elks' addresses may connect (`--any` lets anyone, for a local try). The keys come
  * from `.env.local` and are never printed.
  */
@@ -20,6 +22,7 @@ import {
   createClaudeConversation,
   ELKS_REALTIME_ADDRESSES,
   createElksRealtimeCall,
+  pointElksWebsocketNumber,
   elevenLabsFromEnv,
   elevenLabsSpeechFromEnv,
   realtimeCallerAddress,
@@ -36,6 +39,7 @@ import { WebSocketServer } from "ws";
 import { SCENARIOS } from "../evals/scenarios";
 import { createEvalWorld } from "../evals/world";
 import { handleCall } from "./call";
+import { startTunnel } from "./tunnel";
 
 /** Prints what the speech to text hears, partial and final, with seconds since the call began. */
 function heard(stt: SpeechToText): SpeechToText {
@@ -80,6 +84,28 @@ async function review(
     `# Samtal ${day}\n\nSvarstid p90: ${String(p90 ?? "-")} ms\n\n## Granskning\n\n${text}\n\n## Utskrift\n\n${transcript}\n`,
   );
   console.info(`[granskning] Sparad i ${file}`);
+}
+
+/** The tunnel, and 46elks pointed at each new address it gets. */
+function openTunnel(port: number) {
+  const username = process.env.ELKS_API_USERNAME;
+  const password = process.env.ELKS_API_PASSWORD;
+  if (!username || !password)
+    throw new Error("ELKS_API_USERNAME and ELKS_API_PASSWORD must be set for --tunnel");
+  startTunnel({
+    port,
+    log: (line) => console.warn(`[tunnel] ${line}`),
+    onAddress: (address) => {
+      pointElksWebsocketNumber({ username, password }, address).then(
+        (number) => console.info(`[tunnel] ${address}, och 46elks ${number} pekar dit.`),
+        (error: unknown) =>
+          console.error(
+            "[tunnel] 46elks gick inte att peka om:",
+            error instanceof Error ? error.message : error,
+          ),
+      );
+    },
+  });
 }
 
 function main() {
@@ -153,6 +179,7 @@ function main() {
     console.info(
       `[samtal] Lyssnar på ws://localhost:${String(port)} som ${scenario.id}, röst ${voice ? "ElevenLabs" : "Azure"}, öron ${ears ? "Scribe" : "Azure"}.`,
     );
+    if (process.argv.includes("--tunnel")) openTunnel(port);
   });
 }
 

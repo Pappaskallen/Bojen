@@ -10,7 +10,8 @@
     "test": "vitest run",
     "evals": "tsx evals/cli.ts",
     "speech-check": "tsx src/speech-check.ts",
-    "phone-test": "tsx src/phone-test.ts"
+    "phone-test": "tsx src/phone-test.ts",
+    "phone-test:up": "tsx src/phone-test.ts --tunnel"
   },
   "dependencies": {
     "@bojen/adapters": "workspace:*",
