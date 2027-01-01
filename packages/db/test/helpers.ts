@@ -42,6 +42,7 @@ import {
   shortLink,
   smsOptOut,
   nameplateReading,
+  boatSizeSample,
   pushSubscription,
   fortnoxConnection,
   serviceReport,
@@ -362,6 +363,14 @@ export async function createTenantWithBoat(tx: Tx, name: string, phone: string) 
     refreshExpiresAt: new Date("2027-02-15T00:00:00Z"),
     scope: "invoice",
     connectedAt: new Date("2027-01-01T00:00:00Z"),
+  });
+  await tx.insert(boatSizeSample).values({
+    tenantId,
+    make: "Fairline",
+    model: "34",
+    modelKey: "fairline 34",
+    lengthM: "10.40",
+    widthM: "3.60",
   });
   await tx.insert(kpiSnapshot).values({
     tenantId,

@@ -24,6 +24,9 @@ export interface FirmFacts {
     minuter: number;
     krav: string | null;
     pris: number | null;
+    /** Storage priced per m² and season, with its lowest price in kronor. */
+    prisenhet?: "per_m2";
+    minpris?: number | null;
   }[];
   platser: { id: string; namn: string; typ: string }[];
 }
@@ -53,7 +56,11 @@ export function firstLine(f: FirmFacts): string {
 export function stablePrompt(f: FirmFacts, template = readFileSync(PROMPT_FILE, "utf8")): string {
   const prices = f.tjanster
     .filter((s) => s.pris !== null)
-    .map((s) => `${s.namn}: ${String(s.pris)} kronor exklusive moms`);
+    .map((s) =>
+      s.prisenhet === "per_m2"
+        ? `${s.namn}: ${String(s.pris)} kronor per m² och säsong exklusive moms${s.minpris ? `, lägst ${String(s.minpris)} kronor` : ""}`
+        : `${s.namn}: ${String(s.pris)} kronor exklusive moms`,
+    );
   const values: Record<string, string> = {
     assistentNamn: f.assistentNamn,
     firma: f.firma,
@@ -75,9 +82,10 @@ export function stablePrompt(f: FirmFacts, template = readFileSync(PROMPT_FILE, 
     oppettider: f.oppettider,
     jourtider: f.jourtider,
     tjanster: f.tjanster
-      .map(
-        (s) =>
-          `${s.id}: ${s.namn}, ${String(s.minuter)} minuter${s.krav ? `, båten ska vara ${MODE[s.krav] ?? s.krav}` : ""}`,
+      .map((s) =>
+        s.prisenhet === "per_m2"
+          ? `${s.id}: ${s.namn}, förvaring, pris efter yta (använd forvaringspris)`
+          : `${s.id}: ${s.namn}, ${String(s.minuter)} minuter${s.krav ? `, båten ska vara ${MODE[s.krav] ?? s.krav}` : ""}`,
       )
       .join("\n"),
     platser: f.platser.map((p) => `${p.id}: ${p.namn}`).join("\n"),

@@ -33,3 +33,4 @@ export * from "./invoice-export";
 export * from "./firm-export";
 export * from "./firm-erase";
 export * from "./fortnox";
+export * from "./service-import";

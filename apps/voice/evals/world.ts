@@ -6,7 +6,15 @@
  *
  * Like the real tools, no answer holds a code, a key location or an address.
  */
-import { answersControl, CONTROL_ATTEMPTS, VOICE_TOOLS, type ConversationTool } from "@bojen/core";
+import {
+  answersControl,
+  CONTROL_ATTEMPTS,
+  modelKey,
+  sizeProblem,
+  storageQuote,
+  VOICE_TOOLS,
+  type ConversationTool,
+} from "@bojen/core";
 import type { StartedCall, ToolsClient } from "../src/tools-client";
 import { EVAL_FIRM, MECHANIC_NUMBER } from "./firm";
 import type { KnownCustomer, Scenario } from "./scenarios";
@@ -27,6 +35,11 @@ const MONTHS = [
   "december",
 ];
 const FIRST_FREE = Date.UTC(2027, 3, 21);
+
+/** Sizes the firm has seen before, by make and model (`typiska_matt`). */
+const KNOWN_SIZES: Record<string, { langd_m: number; bredd_m: number; antal: number }> = {
+  "fairline 34": { langd_m: 10.4, bredd_m: 3.6, antal: 3 },
+};
 
 /**
  * The firm's free times: from 21 April 2027, or from the caller's earliest date when one is
@@ -131,9 +144,38 @@ export function createEvalWorld(scenario: Scenario): EvalWorld {
         }
         return { bekraftad: false, forsok_kvar: Math.max(0, CONTROL_ATTEMPTS - attempts) };
       }
+      case "typiska_matt": {
+        if (typeof input.marke !== "string" || typeof input.modell !== "string")
+          return { fel: "ogiltig_indata" };
+        const size = KNOWN_SIZES[modelKey(input.marke, input.modell)];
+        return size ? { kand: true, ...size } : { kand: false };
+      }
+      case "forvaringspris": {
+        const length = Number(input.langd_m);
+        const width = Number(input.bredd_m);
+        const problem = sizeProblem(length, width);
+        if (problem === "length") return { fel: "orimlig_langd" };
+        if (problem === "width") return { fel: "orimlig_bredd" };
+        if (problem) return { fel: "bredare_an_lang" };
+        const service = EVAL_FIRM.tjanster.find((s) => s.id === input.tjanst_id);
+        if (!service) return { fel: "okand_tjanst" };
+        if (service.prisenhet !== "per_m2" || service.pris === null)
+          return { fel: "inte_forvaring" };
+        const quote = storageQuote(length, width, {
+          pricePerM2Ore: service.pris * 100,
+          minPriceOre: service.minpris ? service.minpris * 100 : null,
+        });
+        return {
+          yta_m2: quote.areaM2,
+          pris_kr: quote.priceOre / 100,
+          lagsta_pris: quote.minimumApplied,
+          ungefarligt: true,
+        };
+      }
       case "foresla_tider": {
-        if (!EVAL_FIRM.tjanster.some((s) => s.id === input.tjanst_id))
-          return { fel: "okand_tjanst" };
+        const chosen = EVAL_FIRM.tjanster.find((s) => s.id === input.tjanst_id);
+        if (!chosen) return { fel: "okand_tjanst" };
+        if (chosen.prisenhet === "per_m2") return { fel: "forvaring_anvand_forvaringspris" };
         if (typeof input.lage !== "string") return { fel: "ogiltig_indata" };
         const place = input.plats_id ?? input.plats_namn ?? input.adress;
         if (typeof place !== "string" || !place.trim()) return { fel: "okand_plats" };

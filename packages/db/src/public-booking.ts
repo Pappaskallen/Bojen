@@ -121,7 +121,14 @@ export async function publicCatalog(db: Db, tenantId: string) {
       priceOre: serviceType.priceOre,
     })
     .from(serviceType)
-    .where(and(eq(serviceType.tenantId, tenantId), isNull(serviceType.deletedAt)))
+    .where(
+      and(
+        eq(serviceType.tenantId, tenantId),
+        isNull(serviceType.deletedAt),
+        // Storage is priced by the boat's size and has no visit to book.
+        eq(serviceType.priceUnit, "fixed"),
+      ),
+    )
     .orderBy(serviceType.name);
   const rows = await db
     .select({

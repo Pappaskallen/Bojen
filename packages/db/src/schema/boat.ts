@@ -24,6 +24,8 @@ export const boat = pgTable(
     make: text("make"),
     model: text("model"),
     lengthM: numeric("length_m", { precision: 5, scale: 2 }),
+    /** The beam, for storage priced by area. */
+    widthM: numeric("width_m", { precision: 4, scale: 2 }),
     year: smallint("year"),
     hullType: text("hull_type"),
     /** Registration or SXK number. */

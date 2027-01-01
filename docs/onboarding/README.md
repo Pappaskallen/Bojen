@@ -6,6 +6,7 @@ och numret behöver personalen.
 1. **Marinor och personal.** Lägg in firmans marinor, klubbar och varv under Marinor, och
    personalen med mobilnummer. Kundlistan pekar på platserna med namn.
 2. **Kundlistan.** Se *Importera kunder och båtar* nedan.
+   **Tjänster och priser** läggs in under *Inställningar → Tjänster* i Bojen: ladda ner mallen, fyll i och ladda upp. Förvaring prissätts per m² (längd × bredd) och säsong.
 3. **Telefonnumret.** Se [nummerportering.md](nummerportering.md).
 4. **Utbildningen.** Skicka videon. Manuset finns i
    [utbildningsvideo-manus.md](utbildningsvideo-manus.md).

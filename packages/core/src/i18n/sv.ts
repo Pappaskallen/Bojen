@@ -453,6 +453,7 @@ export const crm = {
     places: "Marinor",
     campaigns: "Kampanjer",
     security: "Säkerhet",
+    services: "Tjänster",
     integrations: "Fortnox",
   },
   /** Connecting Fortnox (step 8). */
@@ -1273,6 +1274,79 @@ export const crm = {
       boatWithoutMake: "Båten saknar både namn och märke.",
       otherName: "Samma mobil eller e-post som rad {row}, men ett annat namn ({name}).",
       otherDetails: "{column} skiljer sig från rad {row}. Värdet från rad {row} används.",
+    },
+  },
+  /** The Excel import of the firm's services and prices, storage priced per m² included. */
+  serviceImport: {
+    sheet: "Tjänster och priser",
+    helpSheet: "Instruktioner",
+    columns: {
+      name: "Tjänst",
+      unit: "Prisenhet",
+      price: "Pris (kr exkl. moms)",
+      minPrice: "Lägsta pris (kr)",
+      minutes: "Tid (minuter)",
+      mode: "Båten ska",
+      preparation: "Att göra före besöket",
+    },
+    units: { fixed: "per jobb", per_m2: "per m²" },
+    help: {
+      intro:
+        "En rad per tjänst. Förvaring prissätts per m²: ytan är båtens längd gånger bredd, och priset gäller en säsong. Finns en tjänst med samma namn redan uppdateras den, annars läggs den till. Inget tas bort.",
+      headers: ["Kolumn", "Krävs", "Förklaring", "Tillåtna värden"],
+      required: "Ja",
+      optional: "",
+      name: "Tjänstens namn som kunden ser det, till exempel Vårservice inombordare eller Vinterförvaring utomhus.",
+      unit: "Tomt betyder per jobb. Skriv per m² för förvaring.",
+      price:
+        "Pris i kronor exklusive moms. För förvaring är det priset per m² och säsong. Tomt betyder att priset sätts efter offert.",
+      minPrice: "Bara för förvaring: det minsta en båt kostar, hur liten den än är.",
+      minutes: "Hur lång tid jobbet tar på plats. Krävs för jobb, inte för förvaring.",
+      mode: "Tomt betyder att det inte spelar någon roll.",
+      preparation: "Visas i bekräftelsen, till exempel Töm vattentanken.",
+    },
+    errors: {
+      noHeader: "Hittar inte raden med kolumnnamn. Den ska börja med {column}.",
+      noName: "Tjänstens namn saknas.",
+      unit: "{value} är ingen prisenhet. Skriv per jobb eller per m².",
+      number: "{column}: {value} är inget tal.",
+      minutes: "Tid (minuter) krävs för ett jobb, till exempel 120.",
+      storagePrice: "Förvaring per m² behöver ett pris per m².",
+      mode: "{column}: {value} är inget av {allowed}.",
+      duplicate: "Samma tjänst som rad {row}.",
+    },
+    result: {
+      ready: "{count} tjänster går att spara.",
+      saved: "{created} nya och {updated} uppdaterade tjänster är sparade.",
+      hasErrors: "Rätta raderna nedan i Excel och ladda upp filen igen. Inget är sparat.",
+    },
+    page: {
+      title: "Tjänster och priser",
+      intro:
+        "Här ser du firmans tjänster och priser. Vill du ändra många på en gång laddar du ner mallen, fyller i den i Excel och laddar upp den. Förvaring prissätts per m²: receptionisten frågar efter båtens längd och bredd och räknar ut ett ungefärligt pris.",
+      template: "Ladda ner mallen (Excel)",
+      file: "Ifylld fil",
+      check: "Kontrollera",
+      save: "Spara",
+      checking: "Läser filen…",
+      onlyOwners: "Bara ägare och administratörer kan ändra priserna.",
+      empty: "Inga tjänster ännu.",
+      headers: ["Tjänst", "Pris", "Tid"],
+      problemsTitle: "Rader att rätta",
+      row: (row: number) => `Rad ${String(row)}`,
+      price: (kronor: number | null, perM2: boolean, minKronor: number | null) =>
+        kronor === null
+          ? "Efter offert"
+          : perM2
+            ? `${kronor.toLocaleString("sv-SE")} kr per m²${minKronor ? `, lägst ${minKronor.toLocaleString("sv-SE")} kr` : ""}`
+            : `${kronor.toLocaleString("sv-SE")} kr`,
+      minutes: (minutes: number) => (minutes > 0 ? `${String(minutes)} min` : "–"),
+      errors: {
+        noFile: "Välj en Excel-fil först.",
+        tooBig: "Filen är för stor. Den får vara högst 2 MB.",
+        notExcel: "Filen gick inte att läsa. Spara den som Excel (.xlsx) och försök igen.",
+        failed: "Det gick inte att spara. Försök igen.",
+      },
     },
   },
   season: { summer: "Sommar", winter: "Vinter" },

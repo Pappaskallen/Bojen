@@ -11,6 +11,7 @@ type Page =
   | "places"
   | "campaigns"
   | "security"
+  | "services"
   | "integrations";
 
 const LINKS: { page: Page; href: string }[] = [
@@ -23,6 +24,7 @@ const LINKS: { page: Page; href: string }[] = [
   { page: "places", href: "/marinor" },
   { page: "campaigns", href: "/kampanjer" },
   { page: "security", href: "/sakerhet" },
+  { page: "services", href: "/installningar/tjanster" },
   { page: "integrations", href: "/installningar/integrationer" },
 ];
 

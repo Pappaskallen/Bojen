@@ -22,12 +22,16 @@ import {
   dayMonth,
   firstName,
   isSwedishMobile,
+  modelKey,
   openOffer,
   planTransfer,
   promisedWindow,
   receptionistSettings,
   sealOffer,
+  sizeProblem,
   stockholmDate,
+  storageQuote,
+  typicalSize,
   whisperLine,
   toE164,
   type Geocoder,
@@ -38,7 +42,7 @@ import {
 } from "@bojen/core";
 import { crm } from "@bojen/core/i18n/sv";
 import { manageLinkExpiry, shortLinkUrl } from "@bojen/core/links";
-import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { BookingError, changeBooking } from "./booking";
 import type { Database } from "./client";
 import { firmByNumber, leaveMessage, onCallNow } from "./escalation";
@@ -47,6 +51,8 @@ import { publicSuggestions, submitPublicBooking } from "./public-booking";
 import {
   appUser,
   boat,
+  boatOwnership,
+  boatSizeSample,
   call,
   customer,
   job,
@@ -155,6 +161,9 @@ export interface AgentBoat {
   modell: string | null;
   plats: { id: string; namn: string } | null;
   lage: string | null;
+  /** Length and beam in metres, when known: for storage priced by area. */
+  langd_m?: number;
+  bredd_m?: number;
 }
 
 export interface AgentVisit {
@@ -194,8 +203,10 @@ async function boatsOf(db: Db, tenantId: string, customerId: string, day: string
     placeId: string | null;
     placeName: string | null;
     mode: string | null;
+    lengthM: string | null;
+    widthM: string | null;
   }>(sql`
-    select b.id, b.name, b.make, b.model, p.location_id as "placeId", p.name as "placeName", p.mode
+    select b.id, b.name, b.make, b.model, b.length_m as "lengthM", b.width_m as "widthM", p.location_id as "placeId", p.name as "placeName", p.mode
       from boat_ownership bo
       join boat b on b.tenant_id = bo.tenant_id and b.id = bo.boat_id
       left join lateral (
@@ -290,6 +301,8 @@ async function fullContext(
       modell: b.model,
       plats: b.placeId && b.placeName ? { id: b.placeId, namn: b.placeName } : null,
       lage: b.mode,
+      ...(b.lengthM ? { langd_m: Number(b.lengthM) } : {}),
+      ...(b.widthM ? { bredd_m: Number(b.widthM) } : {}),
     })),
     kommande_besok: await visitsOf(deps.db, tenantId, customerId, now),
   };
@@ -464,6 +477,12 @@ export async function foreslaTider(deps: VoiceDeps, c: CallRow, input: unknown) 
   const serviceTypeId = id(i.tjanst_id);
   const mode = MODES.find((m) => m === i.lage);
   if (!serviceTypeId || !mode) return { fel: "ogiltig_indata" };
+  const [unit] = await deps.db
+    .select({ unit: serviceType.priceUnit })
+    .from(serviceType)
+    .where(and(eq(serviceType.tenantId, c.tenantId), eq(serviceType.id, serviceTypeId)));
+  // Storage has no visit to book: its price comes from forvaringspris.
+  if (unit?.unit === "per_m2") return { fel: "forvaring_anvand_forvaringspris" };
   const place = await placeFor(deps, c.tenantId, i);
   if (!place) return { fel: "okand_plats" };
   const changeDate =
@@ -776,6 +795,143 @@ export async function sattVantelista(deps: VoiceDeps, c: CallRow, input: unknown
   return { ok: true, id: entry?.id };
 }
 
+/** A size in metres as the model passes it: 10.4, "10,4" or "10.4". */
+const metres = (v: unknown) => {
+  const n =
+    typeof v === "number" ? v : typeof v === "string" ? Number(v.replace(",", ".")) : Number.NaN;
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
+};
+
+/**
+ * typiska_matt: a model's usual length and beam, from the firm's boats and the sizes earlier
+ * callers gave for the same model, so the receptionist can ask "Brukar vara 10,4 gånger 3,6
+ * meter, stämmer det?" instead of asking for both.
+ */
+export async function typiskaMatt(deps: VoiceDeps, c: CallRow, input: unknown) {
+  const i = record(input);
+  const make = text(i.marke, 60);
+  const model = text(i.modell, 60);
+  if (!make || !model) return { fel: "ogiltig_indata" };
+  const key = modelKey(make, model);
+  const samples = await deps.db
+    .select({ lengthM: boatSizeSample.lengthM, widthM: boatSizeSample.widthM })
+    .from(boatSizeSample)
+    .where(
+      and(
+        eq(boatSizeSample.tenantId, c.tenantId),
+        eq(boatSizeSample.modelKey, key),
+        isNull(boatSizeSample.deletedAt),
+      ),
+    )
+    .orderBy(desc(boatSizeSample.createdAt))
+    .limit(50);
+  const boats = await deps.db
+    .select({ make: boat.make, model: boat.model, lengthM: boat.lengthM, widthM: boat.widthM })
+    .from(boat)
+    .where(
+      and(
+        eq(boat.tenantId, c.tenantId),
+        isNull(boat.deletedAt),
+        sql`lower(${boat.make}) = ${make.toLowerCase()}`,
+        sql`${boat.lengthM} is not null and ${boat.widthM} is not null`,
+      ),
+    )
+    .limit(200);
+  const sizes = [
+    ...samples,
+    ...boats.filter((b) => modelKey(b.make ?? "", b.model ?? "") === key),
+  ].map((s) => ({ lengthM: Number(s.lengthM), widthM: Number(s.widthM) }));
+  const typical = typicalSize(sizes);
+  return typical
+    ? { kand: true, langd_m: typical.lengthM, bredd_m: typical.widthM, antal: typical.samples }
+    : { kand: false };
+}
+
+const SIZE_REFUSALS = {
+  length: "orimlig_langd",
+  width: "orimlig_bredd",
+  widerThanLong: "bredare_an_lang",
+} as const;
+
+/**
+ * forvaringspris: the approximate storage price for a boat of this size, by the firm's price
+ * per m². The size is kept for the model, and on the caller's own boat when it is known.
+ */
+export async function forvaringspris(deps: VoiceDeps, c: CallRow, input: unknown) {
+  const i = record(input);
+  const serviceTypeId = id(i.tjanst_id);
+  const lengthM = metres(i.langd_m);
+  const widthM = metres(i.bredd_m);
+  if (!serviceTypeId || lengthM === null || widthM === null) return { fel: "ogiltig_indata" };
+  const problem = sizeProblem(lengthM, widthM);
+  if (problem) return { fel: SIZE_REFUSALS[problem] };
+  const [service] = await deps.db
+    .select({
+      price: serviceType.priceOre,
+      unit: serviceType.priceUnit,
+      minPrice: serviceType.minPriceOre,
+    })
+    .from(serviceType)
+    .where(
+      and(
+        eq(serviceType.tenantId, c.tenantId),
+        eq(serviceType.id, serviceTypeId),
+        isNull(serviceType.deletedAt),
+      ),
+    );
+  if (!service) return { fel: "okand_tjanst" };
+  if (service.unit !== "per_m2" || service.price === null) return { fel: "inte_forvaring" };
+  const quote = storageQuote(lengthM, widthM, {
+    pricePerM2Ore: service.price,
+    minPriceOre: service.minPrice,
+  });
+
+  const make = text(i.bat_marke, 60);
+  const model = text(i.bat_modell, 60);
+  if (make && model) {
+    await deps.db.insert(boatSizeSample).values({
+      tenantId: c.tenantId,
+      make,
+      model,
+      modelKey: modelKey(make, model),
+      lengthM: lengthM.toFixed(2),
+      widthM: widthM.toFixed(2),
+    });
+  }
+  const who = identified(c);
+  const boatId = id(i.bat_id);
+  if (who && boatId) {
+    await deps.db
+      .update(boat)
+      .set({ lengthM: lengthM.toFixed(2), widthM: widthM.toFixed(2) })
+      .where(
+        and(
+          eq(boat.tenantId, c.tenantId),
+          eq(boat.id, boatId),
+          inArray(
+            boat.id,
+            deps.db
+              .select({ id: boatOwnership.boatId })
+              .from(boatOwnership)
+              .where(
+                and(
+                  eq(boatOwnership.tenantId, c.tenantId),
+                  eq(boatOwnership.customerId, who),
+                  isNull(boatOwnership.deletedAt),
+                ),
+              ),
+          ),
+        ),
+      );
+  }
+  return {
+    yta_m2: quote.areaM2,
+    pris_kr: quote.priceOre / 100,
+    lagsta_pris: quote.minimumApplied,
+    ungefarligt: true,
+  };
+}
+
 const note = (line: string) =>
   sql`coalesce(${call.summary} || E'
 ', '') || ${line}`;
@@ -952,6 +1108,9 @@ export interface ReceptionistFacts {
     minuter: number;
     krav: string | null;
     pris: number | null;
+    /** Storage priced per m² and season, with its lowest price in kronor. */
+    prisenhet?: "per_m2";
+    minpris?: number | null;
   }[];
   platser: { id: string; namn: string; typ: string }[];
 }
@@ -989,6 +1148,8 @@ export async function receptionistFacts(
       minutes: serviceType.defaultDurationMinutes,
       mode: serviceType.requiredMode,
       price: serviceType.priceOre,
+      unit: serviceType.priceUnit,
+      minPrice: serviceType.minPriceOre,
     })
     .from(serviceType)
     .where(and(eq(serviceType.tenantId, tenantId), isNull(serviceType.deletedAt)))
@@ -1022,6 +1183,7 @@ export async function receptionistFacts(
       minuter: s.minutes,
       krav: s.mode,
       pris: kronor(s.price),
+      ...(s.unit === "per_m2" ? { prisenhet: "per_m2" as const, minpris: kronor(s.minPrice) } : {}),
     })),
     platser: places.map((p) => ({ id: p.id, namn: p.name, typ: p.type })),
   };

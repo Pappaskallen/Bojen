@@ -3,6 +3,7 @@ export * from "./tenant";
 export * from "./user";
 export * from "./customer";
 export * from "./boat";
+export * from "./boat_size_sample";
 export * from "./engine";
 export * from "./area";
 export * from "./location";
