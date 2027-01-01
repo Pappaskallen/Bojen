@@ -23,6 +23,8 @@ export const MARINE_PLACES: readonly MarinePlace[] = [
       "flaggstann",
       "lagsta marina",
       "storsta",
+      "slagsdagar",
+      "lagstammar",
     ],
   },
   { name: "Jungfrusunds marina", heard: ["jungfru sund", "ungfrusund", "jungfrusun"] },
