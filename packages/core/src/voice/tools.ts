@@ -140,7 +140,7 @@ export const VOICE_TOOLS: { name: VoiceToolName; description: string; input_sche
   {
     name: "typiska_matt",
     description:
-      "A boat model's usual length and beam in metres, from the firm's boats and earlier callers. Use it for storage before asking the caller for the size, and ask them to confirm it.",
+      "A boat model's usual length and beam in metres, from the firm's boats and earlier callers. When no caller has given the size yet, it may give only ungefarlig_langd_m, read from the number in the model name (Azimut 52 is 52 ft): the beam is then unknown. Use it for storage before asking the caller for the size, and ask them to confirm it.",
     input_schema: obj({ marke: str("Boat make"), modell: str("Boat model") }, ["marke", "modell"]),
   },
   {

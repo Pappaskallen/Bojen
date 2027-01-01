@@ -22,6 +22,7 @@ import {
   dayMonth,
   firstName,
   isSwedishMobile,
+  lengthFromModelName,
   modelKey,
   openOffer,
   planTransfer,
@@ -842,8 +843,18 @@ export async function typiskaMatt(deps: VoiceDeps, c: CallRow, input: unknown) {
     ...boats.filter((b) => modelKey(b.make ?? "", b.model ?? "") === key),
   ].map((s) => ({ lengthM: Number(s.lengthM), widthM: Number(s.widthM) }));
   const typical = typicalSize(sizes);
-  return typical
-    ? { kand: true, langd_m: typical.lengthM, bredd_m: typical.widthM, antal: typical.samples }
+  if (typical)
+    return {
+      kand: true,
+      langd_m: typical.lengthM,
+      bredd_m: typical.widthM,
+      antal: typical.samples,
+    };
+  // Nobody has given this model's size yet: the number in the name, for makes that follow a
+  // known rule (Azimut 52 is 52 ft). Only the length, and only as a guess to confirm.
+  const guess = lengthFromModelName(make, model);
+  return guess
+    ? { kand: false, ungefarlig_langd_m: guess.lengthM, fran_modellnamnet: true }
     : { kand: false };
 }
 

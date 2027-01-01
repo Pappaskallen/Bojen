@@ -73,10 +73,11 @@ test("the yard: a hall and a row, a boat stored, a work session and its invoice 
   const { boatId, jobId } = await seed();
   await signInOwner(page, VARV, "/varv");
 
-  // The module is off until the firm turns it on.
+  // The module is off until the firm turns it on. Wait for the page before looking.
+  await expect(page.getByRole("heading", { name: "Varvet", level: 1 })).toBeVisible();
   const turnOn = page.getByRole("button", { name: "Slå på varvsmodulen" });
   if (await turnOn.isVisible()) await turnOn.click();
-  await expect(page.getByRole("heading", { name: "Varvet", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Lägg till brygga eller hall" })).toBeVisible();
 
   // A hall, and a row in it for the season.
   const hall = `Hall ${RUN}`;

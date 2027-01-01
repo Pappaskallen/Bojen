@@ -70,7 +70,14 @@ describe("storage priced by area", () => {
     await withRollback(async (tx) => {
       const f = await setUp(tx, "Förvaringsfirman", "+46701119701");
       const c = await f.call("+46709990001");
+      // Nobody has given the size yet: the name gives the length, 30.5 ft, as a guess.
       expect(await typiskaMatt(f.deps, c, { marke: "Nimbus", modell: "305 Coupé" })).toEqual({
+        kand: false,
+        ungefarlig_langd_m: 9.3,
+        fran_modellnamnet: true,
+      });
+      // A make whose numbers follow no known rule gives nothing.
+      expect(await typiskaMatt(f.deps, c, { marke: "Storebro", modell: "34" })).toEqual({
         kand: false,
       });
       expect(

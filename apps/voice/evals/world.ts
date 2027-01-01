@@ -9,6 +9,7 @@
 import {
   answersControl,
   CONTROL_ATTEMPTS,
+  lengthFromModelName,
   modelKey,
   sizeProblem,
   storageQuote,
@@ -148,7 +149,11 @@ export function createEvalWorld(scenario: Scenario): EvalWorld {
         if (typeof input.marke !== "string" || typeof input.modell !== "string")
           return { fel: "ogiltig_indata" };
         const size = KNOWN_SIZES[modelKey(input.marke, input.modell)];
-        return size ? { kand: true, ...size } : { kand: false };
+        if (size) return { kand: true, ...size };
+        const guess = lengthFromModelName(input.marke, input.modell);
+        return guess
+          ? { kand: false, ungefarlig_langd_m: guess.lengthM, fran_modellnamnet: true }
+          : { kand: false };
       }
       case "forvaringspris": {
         const length = Number(input.langd_m);

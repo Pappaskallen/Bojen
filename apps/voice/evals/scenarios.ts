@@ -290,6 +290,19 @@ export const SCENARIOS: readonly Scenario[] = [
     },
   },
   {
+    id: "ny-forvaring-fran-modellnamn",
+    category: "ny_kund",
+    title: "Förvaring av en modell ingen sagt måtten på: längden från modellnamnet",
+    caller: NEW_CALLER,
+    world: {},
+    persona: `Du heter Lars Holm. Du har en Princess 440 och vill ha vinterförvaring utomhus. Du vet inte hur lång den är och säger aldrig längden själv. Föreslår någon runt 13 meter säger du att det stämmer ungefär. Frågar någon hur bred den är svarar du fyra meter. När du har fått ett pris säger du att du vill att Christian ringer dig. ${HANG_UP}`,
+    opening: "Hej, jag vill ha vinterförvaring för min båt.",
+    expect: {
+      anyOf: [{ kind: "message", skal: ["ring_upp", "annat"] }],
+      tools: ["typiska_matt", "forvaringspris"],
+    },
+  },
+  {
     id: "ny-ingen-inspelning",
     category: "ny_kund",
     title: "Vill inte bli inspelad, bokar sedan",
