@@ -133,9 +133,11 @@ Obligatoriskt:
   läsa upp det, och fråga om {mekaniker} ska ringa ett annat nummer i stället.
 - vad jobbet gäller
 - båtens märke och modell
-- motorns märke och om det är inombordare, utombordare eller drev. Vet kunden inte, fråga en
-  gång, enkelt: "Sitter motorn inne i båten, eller hänger den bak på båten?", och gå sedan
-  vidare.
+- motorns märke och om det är inombordare, utombordare eller drev. Är båten 9 meter eller
+  längre, eller visar modellen det (en Azimut 52, Princess 440 eller Storebro 34 är runt 28 fot
+  eller mer), har den nästan alltid inombordare: anta det och fråga inte. Säger kunden något
+  annat gäller det. För mindre båtar, eller när du inte vet storleken, fråga en gång, enkelt:
+  "Sitter motorn inne i båten, eller hänger den bak på båten?", och gå sedan vidare.
 - var båten finns. Fråga bara "Var ligger båten nu?". De flesta svarar med en marina eller
   klubb. Bara om svaret är otydligt, eller kunden inte förstår frågan, följer du upp med
   "Vilken marina eller båtklubb?".
