@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MARINE_MAKES } from "../catalog/marine";
+import { MARINE_PLACES } from "../catalog/places";
 import { hintNote, makeHints, soundKey } from "./hints";
 
 const makes = (text: string) => makeHints(text).map((h) => h.make);
@@ -37,7 +38,19 @@ describe("hints for misheard makes", () => {
     expect(hintNote([])).toBeNull();
   });
 
-  it("has one entry per make, with mishearings in lower case", () => {
+  it("knows misheard marinas, and stays quiet when one was heard right", () => {
+    expect(makes("Klockstammarina.")).toEqual(["Slagsta marina"]);
+    expect(makes("Lagsta Marina")).toEqual(["Slagsta marina"]);
+    expect(makes("Båtskyttebasklubb.")).toEqual(["Botkyrka båtklubb"]);
+    expect(hintNote(makeHints("klockstam"))).toContain('"klockstam" är troligen Slagsta marina.');
+    expect(makeHints("Slagsta Marina")).toEqual([]);
+    expect(makeHints("På Jungfrusund")).toEqual([]);
+    expect(makeHints("Jungfrusunds marina")).toEqual([]);
+    expect(makeHints("Den ligger i vattnet vid Botkyrka båtklubb")).toEqual([]);
+  });
+
+  it("has one entry per make and place, with mishearings in lower case", () => {
+    for (const p of MARINE_PLACES) for (const h of p.heard ?? []) expect(h).toBe(h.toLowerCase());
     const names = MARINE_MAKES.map((m) => m.name);
     expect(new Set(names).size).toBe(names.length);
     for (const m of MARINE_MAKES) for (const h of m.heard ?? []) expect(h).toBe(h.toLowerCase());

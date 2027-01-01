@@ -232,7 +232,12 @@ export function createEvalWorld(scenario: Scenario): EvalWorld {
     },
   };
 
-  const context = callerIsCustomer && known ? fullContext(known) : { kand: false };
+  const context =
+    callerIsCustomer && known
+      ? fullContext(known)
+      : scenario.caller
+        ? { kand: false }
+        : { kand: false, nummer_dolt: true };
   const started: StartedCall = {
     callId: `eval-${scenario.id}`,
     token: TOKEN,

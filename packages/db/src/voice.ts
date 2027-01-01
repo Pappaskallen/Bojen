@@ -177,6 +177,8 @@ export interface AgentContext {
   marinakontakt?: { fornamn: string; plats: string };
   /** The caller gave another number: who it is waits for the control question. */
   kontroll_kravs?: boolean;
+  /** The caller's number is hidden: only then does the agent ask for one. */
+  nummer_dolt?: true;
 }
 
 /**
@@ -338,7 +340,7 @@ export async function callContext(
         marinakontakt: { fornamn: firstName(contact.name), plats: contact.place },
       };
   }
-  return { kand: false };
+  return c.callerNumber ? { kand: false } : { kand: false, nummer_dolt: true };
 }
 
 // --- The tools -----------------------------------------------------------------------------

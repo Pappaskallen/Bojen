@@ -6,13 +6,25 @@
  * gets the guess as a system note and asks the caller if it is right. Pure.
  */
 import { MARINE_MAKES, type MarineMake } from "../catalog/marine";
+import { MARINE_PLACES } from "../catalog/places";
 
 export interface MakeHint {
   /** The words as the speech recognition wrote them. */
   heard: string;
   make: string;
-  kind: MarineMake["kind"];
+  kind: MarineMake["kind"] | "place";
 }
+
+interface Known {
+  name: string;
+  kind: MakeHint["kind"];
+  heard?: readonly string[] | undefined;
+}
+
+const KNOWN: readonly Known[] = [
+  ...MARINE_MAKES,
+  ...MARINE_PLACES.map((p) => ({ name: p.name, kind: "place" as const, heard: p.heard })),
+];
 
 const fold = (text: string) =>
   text
@@ -81,7 +93,10 @@ const EVERYDAY = new Set([
 /** Words near a make's sound that are only Swedish. */
 const SWEDISH = new Set(["parkera", "prices", "silvret", "sagan", "deltar", "bastu", "linjer"]);
 
-const KEYS = MARINE_MAKES.map((m) => ({ make: m, key: soundKey(m.name) }));
+const KEYS = KNOWN.map((m) => ({
+  make: m,
+  key: soundKey(m.name.replace(/ (marina|båtklubb)$/i, "")),
+}));
 
 /**
  * The makes the caller's words most likely meant, where the speech recognition did not write
@@ -91,14 +106,15 @@ export function makeHints(text: string): MakeHint[] {
   const said = ` ${fold(text)} `;
   const words = said.trim().split(" ").filter(Boolean);
   const hints: MakeHint[] = [];
-  const add = (heard: string, make: MarineMake) => {
+  const add = (heard: string, make: Known) => {
     if (hints.some((h) => h.make === make.name)) return;
     // Said right, perhaps with an ending ("Bustern", "Nimbusen").
-    if (words.some((w) => w.startsWith(fold(make.name).replace(/ .*/, "")))) return;
+    const root = fold(make.name).replace(/ .*/, "");
+    if (words.some((w) => w.startsWith(root) || (w.length >= 5 && root.startsWith(w)))) return;
     hints.push({ heard, make: make.name, kind: make.kind });
   };
 
-  for (const make of MARINE_MAKES) {
+  for (const make of KNOWN) {
     for (const heard of make.heard ?? []) {
       if (said.includes(` ${heard} `)) add(heard, make);
     }
@@ -131,7 +147,7 @@ export function hintNote(hints: readonly MakeHint[]): string | null {
   const guesses = hints
     .map(
       (h) =>
-        `"${h.heard}" är troligen ${h.kind === "engine" ? "motormärket" : "båtmärket"} ${h.make}`,
+        `"${h.heard}" är troligen ${h.kind === "place" ? "" : h.kind === "engine" ? "motormärket " : "båtmärket "}${h.make}`,
     )
     .join(", ");
   return `(Systemnotis: taligenkänningen kan ha hört fel. ${guesses}. Fråga kort om det stämmer.)`;
