@@ -14,7 +14,7 @@ import { eq } from "drizzle-orm";
 import { signInOwner } from "./staff-login";
 
 /** A person of their own, independent of the other tests. */
-const VERA = "vera@jonas-batservice.test"; // owner
+const VARV = "varvsagare@jonas-batservice.test"; // owner, used by no other test
 const tenantId = DEMO_TENANT_ID;
 const RUN = String(Date.now()).slice(-6);
 
@@ -22,10 +22,10 @@ const RUN = String(Date.now()).slice(-6);
 async function seed() {
   const { db, close } = connect();
   try {
-    await db.insert(appUser).values({ tenantId, name: "Vera Varv", role: "owner", email: VERA });
+    await db.insert(appUser).values({ tenantId, name: "Vera Varv", role: "owner", email: VARV });
     const [kund] = await db
       .insert(customer)
-      .values({ tenantId, name: `Varv Kund ${RUN}`, phone: `+467017${RUN}` })
+      .values({ tenantId, name: `Varv Kund ${RUN}`, phone: `+46709${RUN}` })
       .returning();
     const [b] = await db
       .insert(boat)
@@ -71,7 +71,7 @@ test("the yard: a hall and a row, a boat stored, a work session and its invoice 
   page,
 }) => {
   const { boatId, jobId } = await seed();
-  await signInOwner(page, VERA, "/varv");
+  await signInOwner(page, VARV, "/varv");
 
   // The module is off until the firm turns it on.
   const turnOn = page.getByRole("button", { name: "Slå på varvsmodulen" });
