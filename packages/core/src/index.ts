@@ -413,3 +413,4 @@ export {
   type StorageQuote,
   type StorageRate,
 } from "./pricing/storage";
+export { forSpeech } from "./voice/pronounce";

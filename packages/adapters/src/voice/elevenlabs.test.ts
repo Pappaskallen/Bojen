@@ -58,6 +58,12 @@ async function collect(audio: AsyncIterable<Uint8Array>) {
 }
 
 describe("ElevenLabs text to speech", () => {
+  it("says Christian and Caterpillar the Swedish way", async () => {
+    const server = fakeServer([{ is_final: true }]);
+    const tts = createElevenLabsTextToSpeech({ apiKey: "k", connect: server.connect, tone: "" });
+    await collect(tts.synthesize("Christian kan Caterpillar."));
+    expect(server.sent[1]).toMatchObject({ inputs: [{ text: "Kristian kan Katerpillar." }] });
+  });
   it("sends the key and voice first, then the sentence, and gives the audio", async () => {
     const server = fakeServer([{ audio: b64([1, 2]) }, { audio: b64([3]) }, { is_final: true }]);
     const tts = createElevenLabsTextToSpeech({ apiKey: "k", connect: server.connect });

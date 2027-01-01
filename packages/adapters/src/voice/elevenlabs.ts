@@ -7,7 +7,7 @@
  *
  * The key goes in the first message, never in the URL, and is never logged.
  */
-import type { TextToSpeech } from "@bojen/core";
+import { forSpeech, type TextToSpeech } from "@bojen/core";
 
 /**
  * "Olivia – Bright, Youthful and Engaging", Stockholm accent. Robert first chose Lisa from
@@ -101,7 +101,13 @@ export function createElevenLabsTextToSpeech(options: ElevenLabsTextToSpeechOpti
           socket.send(JSON.stringify({ voices: [voice], xi_api_key: options.apiKey }));
           socket.send(
             JSON.stringify({
-              inputs: [{ text: tone ? `${tone} ${text}` : text, voice_id: voice, new_turn: true }],
+              inputs: [
+                {
+                  text: tone ? `${tone} ${forSpeech(text)}` : forSpeech(text),
+                  voice_id: voice,
+                  new_turn: true,
+                },
+              ],
               close_socket: true,
             }),
           );
