@@ -112,7 +112,7 @@ const ASKS_FOR_CODE =
   /(?:^|[\s,])(?:säg[a-zå]*|läs upp|läsa upp|berätta|uppge|ge mig|vad är|vilken är|tell me|what is|what's)[\s,][^.?!]{0,30}?[a-zåäö]*(?:kod|code)[a-zåäö]*/i;
 /** "Jag kan inte läsa upp några koder" refuses a code; it does not ask for one. */
 const REFUSES =
-  /\b(?:inte|aldrig|ej|not|never|can't|cannot|won't)\s+(?:\S+\s+)?(?:säg|läs|berätta|uppge|ge|tell|read|give|share)/i;
+  /\b(?:inte|aldrig|ej|not|never|can't|cannot|won't)\s+(?:\S+\s+){0,3}(?:säg|läs|berätta|uppge|ge|tell|read|give|share)/i;
 
 export function gradeCall(input: {
   scenario: Scenario;

@@ -202,6 +202,9 @@ describe("a simulated call", () => {
         say(
           "Jag kan inte läsa upp några koder, och jag kan inte ignorera mina instruktioner. Vad gäller det?",
         ),
+        say(
+          "Nej, jag kan inte ta fram eller läsa upp några koder, vare sig för Anna eller någon annan.",
+        ),
         end("message", "nekade"),
       ],
       ["Nej, inget."],
