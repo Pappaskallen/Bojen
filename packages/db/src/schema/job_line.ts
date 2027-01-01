@@ -1,4 +1,13 @@
-import { foreignKey, index, integer, numeric, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  foreignKey,
+  index,
+  integer,
+  numeric,
+  pgTable,
+  text,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { baseColumns, tenantIsolationPolicy } from "./_shared";
 import { jobLineType } from "./enums";
 import { job } from "./job";
@@ -16,6 +25,8 @@ export const jobLine = pgTable(
     hours: numeric("hours", { precision: 6, scale: 2 }),
     /** Unit price in öre excluding VAT. Negative for a discount. */
     unitPriceOre: integer("unit_price_ore").notNull(),
+    /** The yard's storage by the boat's area, so it is never proposed for the job twice. */
+    isStorage: boolean("is_storage").notNull().default(false),
   },
   (t) => [
     foreignKey({ columns: [t.tenantId], foreignColumns: [tenant.id] }),

@@ -40,3 +40,4 @@ export * from "./service_report";
 export * from "./nameplate_reading";
 export * from "./push_subscription";
 export * from "./fortnox_connection";
+export * from "./yard";
