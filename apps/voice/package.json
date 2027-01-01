@@ -16,7 +16,7 @@
   "dependencies": {
     "@bojen/adapters": "workspace:*",
     "@bojen/core": "workspace:*",
-    "ws": "8.22.2"
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "@types/ws": "8.18.2",
