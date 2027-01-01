@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { crm } from "@bojen/core/i18n/sv";
+import { yardEnabled } from "../../lib/server";
 
 type Page =
   | "overview"
@@ -11,7 +12,10 @@ type Page =
   | "places"
   | "campaigns"
   | "security"
-  | "integrations";
+  | "services"
+  | "integrations"
+  | "yard"
+  | "sessions";
 
 const LINKS: { page: Page; href: string }[] = [
   { page: "overview", href: "/oversikt" },
@@ -23,14 +27,24 @@ const LINKS: { page: Page; href: string }[] = [
   { page: "places", href: "/marinor" },
   { page: "campaigns", href: "/kampanjer" },
   { page: "security", href: "/sakerhet" },
+  { page: "services", href: "/installningar/tjanster" },
   { page: "integrations", href: "/installningar/integrationer" },
+  { page: "yard", href: "/varv" },
+  { page: "sessions", href: "/varv/pass" },
 ];
 
-/** The menu on the staff pages; the page you are on is not a link. */
-export function AdminNav({ current }: { current: Page }) {
+const YARD_PAGES: readonly Page[] = ["yard", "sessions"];
+
+/**
+ * The menu on the staff pages; the page you are on is not a link. The yard's pages show only
+ * for a firm that has turned the yard module on.
+ */
+export async function AdminNav({ current }: { current: Page }) {
+  const yard = await yardEnabled();
+  const links = LINKS.filter((l) => yard || l.page === current || !YARD_PAGES.includes(l.page));
   return (
     <nav className="admin-nav" aria-label={crm.nav.label}>
-      {LINKS.map(({ page, href }) =>
+      {links.map(({ page, href }) =>
         page === current ? (
           <span key={page} aria-current="page">
             {crm.nav[page]}

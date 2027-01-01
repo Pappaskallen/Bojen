@@ -27,6 +27,8 @@ const STAFF_PATHS = [
   "/api/fakturaunderlag",
   "/installningar",
   "/api/integrationer",
+  "/varv",
+  "/api/varv",
 ];
 
 export const isStaffPath = (pathname: string) =>

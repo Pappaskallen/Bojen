@@ -5,6 +5,7 @@ import {
   REPLY_MODEL,
   REPORT_MODEL,
   POSTCALL_MODEL,
+  createClaudeCallReviewer,
   createClaudeClassifier,
   createClaudeNameplateReader,
   createClaudeSummarizer,
@@ -205,6 +206,38 @@ describe("after the call (step 6.3)", () => {
     const sent = (requests[0]?.body.messages as { content: string }[])[0]?.content ?? "";
     expect(sent.startsWith("<transcript>")).toBe(true);
     expect(sent).toContain("Kund: Hej");
+  });
+
+  it("reviews the call with Sonnet 5.5 in a structured answer, and a refusal is an empty review", async () => {
+    const finding = {
+      kind: "felhorning",
+      quote: "Inombordare, katapult.",
+      meant: "Caterpillar",
+      problem: "Motormärket hördes fel.",
+      fix: "Lägg Caterpillar i ordlistan.",
+      target: "ordlista",
+    };
+    const { requests, client } = offlineClient({
+      text: JSON.stringify({ verdict: "Bokningen gick bra.", findings: [finding] }),
+    });
+    const reviewer = createClaudeCallReviewer({ client });
+    expect(reviewer.name).toBe(POSTCALL_MODEL);
+    expect(await reviewer.review("Kund: Inombordare, katapult.")).toEqual({
+      verdict: "Bokningen gick bra.",
+      findings: [finding],
+    });
+    expect(requests[0]?.body).toMatchObject({
+      model: "claude-sonnet-5-5",
+      output_config: { format: { type: "json_schema" } },
+    });
+    const sent = (requests[0]?.body.messages as { content: string }[])[0]?.content ?? "";
+    expect(sent).toContain("<transcript>\nKund: Inombordare, katapult.");
+
+    const refusing = offlineClient({ text: "", stopReason: "refusal" });
+    expect(await createClaudeCallReviewer({ client: refusing.client }).review("Kund: x")).toEqual({
+      verdict: "",
+      findings: [],
+    });
   });
 
   it("reads a type plate from the picture, and never sends a picture the API cannot read", async () => {

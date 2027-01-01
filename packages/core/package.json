@@ -13,6 +13,8 @@
     "./pipeline": "./src/pipeline/pipeline.ts",
     "./logging": "./src/logging/index.ts",
     "./onboarding": "./src/onboarding/customerImport.ts",
+    "./services": "./src/onboarding/serviceImport.ts",
+    "./yard": "./src/yard/index.ts",
     "./privacy": "./src/privacy/index.ts",
     "./fortnox": "./src/fortnox/fortnox.ts"
   },

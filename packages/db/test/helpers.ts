@@ -42,6 +42,11 @@ import {
   shortLink,
   smsOptOut,
   nameplateReading,
+  boatSizeSample,
+  workSession,
+  yardArea,
+  yardPlacement,
+  yardRow,
   pushSubscription,
   fortnoxConnection,
   serviceReport,
@@ -362,6 +367,42 @@ export async function createTenantWithBoat(tx: Tx, name: string, phone: string) 
     refreshExpiresAt: new Date("2027-02-15T00:00:00Z"),
     scope: "invoice",
     connectedAt: new Date("2027-01-01T00:00:00Z"),
+  });
+  await tx.insert(boatSizeSample).values({
+    tenantId,
+    make: "Fairline",
+    model: "34",
+    modelKey: "fairline 34",
+    lengthM: "10.40",
+    widthM: "3.60",
+  });
+  const [hall] = await tx
+    .insert(yardArea)
+    .values({ tenantId, type: "hall", name: "Hall 1" })
+    .returning();
+  if (!hall) throw new Error("yard_area not created");
+  const [row] = await tx
+    .insert(yardRow)
+    .values({ tenantId, areaId: hall.id, season: "2026/27", name: "Rad A", spots: 4 })
+    .returning();
+  if (!row) throw new Error("yard_row not created");
+  await tx.insert(yardPlacement).values({
+    tenantId,
+    boatId: b.id,
+    season: "2026/27",
+    rowId: row.id,
+    position: 1,
+    state: "stored",
+    placedBy: mechanic.id,
+  });
+  await tx.insert(workSession).values({
+    tenantId,
+    jobId: j.id,
+    staffId: mechanic.id,
+    startedAt: new Date("2026-10-05T07:00:00Z"),
+    endedAt: new Date("2026-10-05T09:00:00Z"),
+    doneText: "Bytt impeller",
+    materials: [{ articleNumber: "21951346", name: "Impeller", quantity: 1 }],
   });
   await tx.insert(kpiSnapshot).values({
     tenantId,

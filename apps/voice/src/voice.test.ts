@@ -210,6 +210,31 @@ describe("the agent", () => {
     // The booking is in the history, so the model knows it next turn.
     expect(JSON.stringify(a.messages)).toContain("v9");
   });
+
+  it("tells the model which make a misheard word likely was, and nothing when all is heard right", async () => {
+    const model = createFakeConversation([text("Var det Caterpillar?"), text("Okej.")]);
+    const a = agent(model);
+    await a.reply("Inombordare, katapult.");
+    expect(JSON.stringify(model.calls[0]?.messages.at(-1))).toContain(
+      '\\"katapult\\" är troligen motormärket Caterpillar',
+    );
+    await a.reply("Ja, Caterpillar.");
+    expect(JSON.stringify(model.calls[1]?.messages.at(-1))).not.toContain("Systemnotis");
+  });
+
+  it("keeps the words of a turn cut short before any tool ran, so a number said in two parts is whole", async () => {
+    const controller = new AbortController();
+    const model = createFakeConversation(
+      [text("Jag fick bara fyra siffror."), text("Tack, 0799 222005.")],
+      { delayMs: 10 },
+    );
+    const a = agent(model);
+    const first = a.reply("0799.", { signal: controller.signal, onText: () => controller.abort() });
+    expect(await first).toBe("");
+    expect(a.messages).toEqual([]);
+    expect(await a.reply("222005.")).toBe("Tack, 0799 222005.");
+    expect(JSON.stringify(model.calls[1]?.messages.at(-1))).toContain("0799. 222005.");
+  });
 });
 
 describe("a call", () => {
@@ -252,6 +277,30 @@ describe("a call", () => {
     expect(audio.hungUp).toBe(true);
   });
 
+  it("waits for the rest when the caller hesitates, and answers it all as one turn", async () => {
+    const audio = createFakeCallAudio();
+    const model = createFakeConversation([text("Okej, vad är det för båt?"), text("Ta din tid.")]);
+    const result = await runCall({
+      audio,
+      stt: createFakeSpeechToText(
+        [
+          { text: "Eh, jag eh...", final: true },
+          { text: "Jag vill ha service på båten.", final: true },
+          { text: "Eh.", final: true },
+        ],
+        { delayMs: 20 },
+      ),
+      tts: createFakeTextToSpeech(),
+      agent: agent(model),
+      firstLine: firstLine(FIRM),
+      holdMs: 200,
+    });
+    // The hesitation is not answered on its own; the last "Eh." is, once nothing more comes.
+    expect(result.turns.map((t) => t.caller)).toEqual([
+      "Eh, jag eh... Jag vill ha service på båten.",
+      "Eh.",
+    ]);
+  });
   it("makes the next sentence while one is heard, with figures as words", async () => {
     const events: string[] = [];
     const fake = createFakeTextToSpeech({ delayMs: 20 });
@@ -296,6 +345,20 @@ describe("a call", () => {
       firstLine: "Hej.",
     });
     expect(audio.heard).toEqual(["Hej.", "Något mer?", "Länken är skickad."]);
+  });
+
+  it("says the first sentence at once and the rest of the answer as one piece", async () => {
+    const audio = createFakeCallAudio();
+    await runCall({
+      audio,
+      stt: createFakeSpeechToText([{ text: "Jag vill boka", final: true }], { delayMs: 20 }),
+      tts: createFakeTextToSpeech(),
+      agent: agent(
+        createFakeConversation([text("Okej, på land. Vad vill du ha gjort? Vårservice?")]),
+      ),
+      firstLine: "Hej.",
+    });
+    expect(audio.heard).toEqual(["Hej.", "Okej, på land.", "Vad vill du ha gjort? Vårservice?"]);
   });
 
   it("stops talking when the caller talks over it (barge-in)", async () => {

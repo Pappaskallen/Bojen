@@ -25,3 +25,6 @@ apps/voice/evals/results/
 # The server (infra/): its secrets and the map data
 infra/.env
 infra/data/
+
+# Reviews of test calls (phone-test); they hold callers' numbers.
+granskning/

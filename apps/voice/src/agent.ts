@@ -4,7 +4,7 @@
  * agent runs against fakes in tests and the simulator, and against Claude, Azure and LiveKit
  * in a real call.
  */
-import { callNudge, type CallDialer } from "@bojen/core";
+import { callNudge, hintNote, makeHints, type CallDialer } from "@bojen/core";
 import type {
   ConversationBlock,
   ConversationMessage,
@@ -55,25 +55,28 @@ export function createCallAgent(input: {
   let ended = false;
   // The model's turns must start with a user turn; the first line is the assistant's own.
   let pendingOpening = true;
+  // Words from a turn the caller cut short before any tool ran; they open the next turn.
+  let unheard = "";
 
   async function reply(
     text: string,
     options: { signal?: AbortSignal; onText?: (delta: string) => void } = {},
   ): Promise<string> {
     // Only the system writes notes to the model: a caller cannot say one.
-    const heard = text.replace(/\(\s*systemnotis[^)]*\)?/gi, "").trim();
-    if (!heard || ended) return "";
+    const words = text.replace(/\(\s*systemnotis[^)]*\)?/gi, "").trim();
+    if (!words || ended) return "";
+    // A number said in two breaths ("0701", "234567") reaches the model as one.
+    const heard = unheard ? `${unheard} ${words}` : words;
+    unheard = "";
     const nudge = callNudge({
       minutes: (now() - startedAt) / 60_000,
       failedInRow,
       alreadyNudged: nudged,
     });
     if (nudge) nudged = true;
-    const said = nudge
-      ? `${heard}
-
-${nudge}`
-      : heard;
+    // A make the speech recognition likely misheard ("katapult": Caterpillar) comes as a note.
+    const hint = hintNote(makeHints(words));
+    const said = [heard, hint, nudge].filter(Boolean).join("\n\n");
     // What the turn adds stays apart until it is whole: a turn cut short leaves no half.
     const turn: ConversationMessage[] = pendingOpening
       ? [
@@ -89,6 +92,9 @@ ${nudge}`
       if (toolsRan) {
         turn.push({ role: "assistant", content: "(Kunden avbröt.)" });
         commit(turn);
+      } else {
+        unheard = heard;
+        if (nudge) nudged = false;
       }
       return "";
     };

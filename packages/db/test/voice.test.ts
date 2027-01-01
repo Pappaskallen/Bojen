@@ -155,7 +155,10 @@ describe("hitta_kund and the call's context", () => {
     await withRollback(async (tx) => {
       const f = await setUp(tx, "Doldfirman", "+46701119602");
       const callId = await f.begin(null);
-      expect(await callContext(f.deps, await f.current(callId))).toEqual({ kand: false });
+      expect(await callContext(f.deps, await f.current(callId))).toEqual({
+        kand: false,
+        nummer_dolt: true,
+      });
       const found = await hittaKund(f.deps, await f.current(callId), { telefon: "0701119602" });
       expect(found).toEqual({
         kand: true,

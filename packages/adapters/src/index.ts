@@ -26,6 +26,7 @@ export {
 } from "./email/smtp";
 export { createFakeEmail, type FakeEmail } from "./email/fake";
 export { elksFromEnv } from "./elks/env";
+export { pointElksWebsocketNumber, type ElksNumbersOptions } from "./elks/numbers";
 export { REPLY_MODEL, createClaudeClassifier, type ClaudeClassifierOptions } from "./llm/claude";
 export { createFakeClassifier, type FakeClassifier } from "./llm/fake";
 export {
@@ -83,10 +84,13 @@ export {
 } from "./voice/fake";
 export {
   POSTCALL_MODEL,
+  createClaudeCallReviewer,
   createClaudeNameplateReader,
   createClaudeSummarizer,
+  createFakeCallReviewer,
   createFakeNameplateReader,
   createFakeSummarizer,
+  type FakeCallReviewer,
   type FakeNameplateReader,
   type FakeSummarizer,
   type PostCallOptions,

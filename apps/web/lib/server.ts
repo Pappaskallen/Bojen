@@ -75,6 +75,11 @@ import {
   saveTranscript,
   tenantOfCall,
   sattVantelista,
+  typiskaMatt,
+  readServiceFile,
+  saveServiceImport,
+  serviceTemplateXlsx,
+  forvaringspris,
   skapaBokning,
   skapaMeddelande,
   openReviewLink,
@@ -92,6 +97,16 @@ import {
   disconnectFortnox,
   saveFortnoxConnection,
   saveFortnoxSettings,
+  billSessions,
+  closeSession,
+  copyLastSeason,
+  createArea,
+  createRow,
+  enableYard,
+  jobBasis,
+  placeBoat,
+  startSession,
+  yardSettingsOf,
 } from "@bojen/db";
 import { createBookingRoutes, type RequestContext } from "./bookings";
 import { createBoatAccessRoute } from "./boat-access";
@@ -110,6 +125,8 @@ import { createReviewLinkRoute } from "./review-link-route";
 import { createPrivacyRoutes } from "./privacy-routes";
 import { createInvoiceExportRoutes } from "./invoice-export-route";
 import { createFortnoxRoutes } from "./fortnox-routes";
+import { createServiceImportRoutes } from "./service-import-routes";
+import { createYardRoutes } from "./yard-routes";
 import { createPublicRoutes } from "./public-booking";
 import { createStaffAdminRoutes } from "./staff-admin";
 import { ELKS_IPS, createWebhookRoutes } from "./webhooks";
@@ -513,6 +530,8 @@ const VOICE_TOOL_RUNNERS: Record<
   avboka_bokning: avbokaBokning,
   skicka_lank: skickaLank,
   satt_vantelista: sattVantelista,
+  typiska_matt: typiskaMatt,
+  forvaringspris: forvaringspris,
   koppla_till_mekaniker: kopplaTillMekaniker,
   skapa_meddelande: skapaMeddelande,
   stoppa_inspelning: (deps, call) => stoppaInspelning(deps, call),
@@ -591,4 +610,38 @@ export const fortnoxRoutes = createFortnoxRoutes({
   save: (input) => saveFortnoxConnection({ db: db(), kms: kms() }, { ...input, now: new Date() }),
   disconnect: (tenantId) => disconnectFortnox(db(), tenantId),
   saveSettings: (tenantId, settings) => saveFortnoxSettings(db(), tenantId, settings),
+});
+
+/** The firm's services and prices from Excel. */
+export const serviceImportRoutes = createServiceImportRoutes({
+  session: (request) => sessionFromRequest(staffAuth(), request),
+  template: () => serviceTemplateXlsx(),
+  read: (file) => readServiceFile(file),
+  save: (tenantId, plan) => saveServiceImport(db(), tenantId, plan),
+});
+
+/** Whether the signed-in person's firm has the yard module on; false when nobody is signed in. */
+export async function yardEnabled(): Promise<boolean> {
+  try {
+    const session = await currentSession();
+    if (session?.step !== "none") return false;
+    return (await yardSettingsOf(db(), session.context.tenantId)).enabled;
+  } catch {
+    return false;
+  }
+}
+
+export const yardRoutes = createYardRoutes({
+  session: (request) => sessionFromRequest(staffAuth(), request),
+  now: () => new Date(),
+  enabled: async (tenantId) => (await yardSettingsOf(db(), tenantId)).enabled,
+  enable: (tenantId) => enableYard(db(), tenantId),
+  createArea: (tenantId, input) => createArea(db(), tenantId, input),
+  createRow: (tenantId, input) => createRow(db(), tenantId, input),
+  copyLastSeason: (tenantId, from, to) => copyLastSeason(db(), tenantId, from, to),
+  placeBoat: (tenantId, input) => placeBoat(db(), tenantId, input),
+  startSession: (tenantId, input) => startSession(db(), tenantId, input),
+  closeSession: (tenantId, input) => closeSession(db(), tenantId, input),
+  basis: (tenantId, jobId) => jobBasis(db(), tenantId, jobId),
+  bill: (tenantId, input) => billSessions(db(), tenantId, input),
 });

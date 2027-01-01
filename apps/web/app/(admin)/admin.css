@@ -618,3 +618,77 @@ a.kpi-card:focus-visible {
   align-items: center;
   gap: 0.5rem 0.75rem;
 }
+
+/* The yard module: the map of docks and halls, and the work sessions. */
+.notice {
+  padding: 8px 12px;
+  border-left: 4px solid var(--accent, #2a6f97);
+  background: rgba(42, 111, 151, 0.08);
+}
+
+.yard-season {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  margin: 16px 0;
+}
+
+.yard-area {
+  margin: 24px 0;
+}
+
+.yard-row {
+  margin: 12px 0 16px;
+  padding-left: 12px;
+  border-left: 2px solid var(--border, #d0d7de);
+}
+
+.yard-row h3 {
+  font-size: 1rem;
+  margin: 0 0 6px;
+}
+
+.yard-boats {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.yard-boats li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border, #eee);
+}
+
+.yard-spot {
+  display: inline-block;
+  min-width: 4.5em;
+  font-weight: 600;
+}
+
+.yard-inline {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: 8px;
+}
+
+.yard-inline button {
+  padding: 2px 8px;
+  font-size: 0.85rem;
+}
+
+.yard-form {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+  margin-bottom: 12px;
+}
+
+.yard-form label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.yard-stream li {
+  margin-bottom: 12px;
+}

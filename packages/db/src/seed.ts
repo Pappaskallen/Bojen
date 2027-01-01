@@ -509,6 +509,23 @@ export async function seedDemoData(
         priceOre: 275_000,
       },
       { tenantId, name: "Felsökning", defaultDurationMinutes: 60, priceOre: 95_000 },
+      // Storage priced by the boat's area: per m² and season, with a lowest price.
+      {
+        tenantId,
+        name: "Vinterförvaring utomhus",
+        defaultDurationMinutes: 0,
+        priceUnit: "per_m2",
+        priceOre: 12_000,
+        minPriceOre: 250_000,
+      },
+      {
+        tenantId,
+        name: "Vinterförvaring inomhus",
+        defaultDurationMinutes: 0,
+        priceUnit: "per_m2",
+        priceOre: 26_000,
+        minPriceOre: 450_000,
+      },
     ])
     .returning();
   if (!spring || !layUp) throw new Error("service types not created");

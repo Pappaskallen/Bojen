@@ -19,6 +19,8 @@ export const VOICE_TOOL_NAMES = [
   "avboka_bokning",
   "skicka_lank",
   "satt_vantelista",
+  "typiska_matt",
+  "forvaringspris",
   "koppla_till_mekaniker",
   "skapa_meddelande",
   "stoppa_inspelning",
@@ -133,6 +135,28 @@ export const VOICE_TOOLS: { name: VoiceToolName; description: string; input_sche
         namn: str("Caller's name, for a new customer"),
       },
       ["tjanst_id"],
+    ),
+  },
+  {
+    name: "typiska_matt",
+    description:
+      "A boat model's usual length and beam in metres, from the firm's boats and earlier callers. When no caller has given the size yet, it may give only ungefarlig_langd_m, read from the number in the model name (Azimut 52 is 52 ft): the beam is then unknown. Use it for storage before asking the caller for the size, and ask them to confirm it.",
+    input_schema: obj({ marke: str("Boat make"), modell: str("Boat model") }, ["marke", "modell"]),
+  },
+  {
+    name: "forvaringspris",
+    description:
+      "The approximate price for storing a boat a season, from its length and beam and the storage service's price per m². Say it as approximate, confirmed by the mechanic. Passing the boat's make and model, or the customer's bat_id, saves the size for next time.",
+    input_schema: obj(
+      {
+        tjanst_id: str("The storage service's id from the firm's service list"),
+        langd_m: { type: "number", description: "Length overall in metres, for example 10.4" },
+        bredd_m: { type: "number", description: "Beam in metres, for example 3.6" },
+        bat_marke: str("Boat make"),
+        bat_modell: str("Boat model"),
+        bat_id: str("Known boat id, if it is one of the customer's boats"),
+      },
+      ["tjanst_id", "langd_m", "bredd_m"],
     ),
   },
   {
