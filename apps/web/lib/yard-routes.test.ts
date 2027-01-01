@@ -45,7 +45,7 @@ const post = (fields: Record<string, string>) => {
   for (const [k, v] of Object.entries(fields)) form.set(k, v);
   return new Request("https://bojen.site/api/varv/x", { method: "POST", body: form });
 };
-const location = (r: Response) => new URL(r.headers.get("Location") ?? "");
+const location = (r: Response) => new URL(r.headers.get("Location") ?? "", "https://bojen.site");
 
 describe("the yard's forms", () => {
   it("lets any staff store a boat, and goes back with the season", async () => {
@@ -54,6 +54,8 @@ describe("the yard's forms", () => {
       post({ sasong: "2026/27", bat: BOAT, lage: "stored", rad: ROW, plats: "2" }),
     );
     expect(r.status).toBe(303);
+    // Relative, so the browser stays on the host it used.
+    expect(r.headers.get("Location")).toMatch(/^\/varv\?/);
     expect(location(r).pathname).toBe("/varv");
     expect(location(r).searchParams.get("sasong")).toBe("2026/27");
     expect(location(r).searchParams.get("ok")).toBe("saved");

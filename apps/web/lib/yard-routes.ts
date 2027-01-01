@@ -75,10 +75,16 @@ const isCoded = (e: unknown): e is { code: string } =>
   typeof e === "object" && e !== null && typeof (e as { code?: unknown }).code === "string";
 
 export function createYardRoutes(deps: YardDeps) {
-  const back = (request: Request, path: string, params: Record<string, string>) => {
-    const url = new URL(path, request.url);
-    for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
-    return new Response(null, { status: 303, headers: { Location: url.toString() } });
+  /**
+   * Back to the page, with a relative address: behind Next.js and proxies `request.url` may
+   * name another host than the browser used, and there the sign-in cookie is missing.
+   */
+  const back = (_request: Request, path: string, params: Record<string, string>) => {
+    const query = new URLSearchParams(params).toString();
+    return new Response(null, {
+      status: 303,
+      headers: { Location: query ? `${path}?${query}` : path, "Cache-Control": "no-store" },
+    });
   };
 
   /** The signed-in person, and the form, once the yard module is on (or being turned on). */
