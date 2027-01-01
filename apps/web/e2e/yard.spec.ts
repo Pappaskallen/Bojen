@@ -81,19 +81,19 @@ test("the yard: a hall and a row, a boat stored, a work session and its invoice 
 
   // A hall, and a row in it for the season.
   const hall = `Hall ${RUN}`;
-  await page.getByLabel(/^Typ/).selectOption("hall");
+  await page.locator('select[name="typ"]').selectOption("hall");
   await page.getByLabel(/^Namn/).fill(hall);
   await page.getByRole("button", { name: "Lägg till brygga eller hall" }).click();
   await expect(page.locator(".notice")).toHaveText("Sparat.");
-  await page.getByLabel(/^Brygga eller hall/).selectOption({ label: hall });
+  await page.locator('select[name="yta"]').selectOption({ label: hall });
   await page.getByLabel(/^Radens namn/).fill("Rad A");
   await page.getByLabel(/^Antal platser/).fill("3");
   await page.getByRole("button", { name: "Lägg till rad" }).click();
   await expect(page.locator(".notice")).toHaveText("Sparat.");
 
   // The boat on spot 2.
-  await page.getByLabel(/^Båt\b/).selectOption(boatId);
-  await page.getByLabel(/^Rad\b/).selectOption({ label: `${hall}: Rad A` });
+  await page.locator('select[name="bat"]').selectOption(boatId);
+  await page.locator('select[name="rad"]').selectOption({ label: `${hall}: Rad A` });
   await page.getByLabel(/^Plats\b/).fill("2");
   await page.getByRole("button", { name: "Ställ in" }).click();
   const area = page.getByRole("region", { name: hall });
@@ -102,7 +102,7 @@ test("the yard: a hall and a row, a boat stored, a work session and its invoice 
 
   // A work session on the job: started, then closed with the text and a part.
   await page.goto("/varv/pass");
-  await page.getByLabel(/^Jobb/).selectOption(jobId);
+  await page.locator('select[name="jobb"]').selectOption(jobId);
   await page.getByRole("button", { name: "Starta pass" }).click();
   await expect(page.getByRole("region", { name: "Ditt pass" })).toBeVisible();
   await page.getByLabel(/^Vad gjorde du/).fill("Tvättat skrovet och konserverat motorn");

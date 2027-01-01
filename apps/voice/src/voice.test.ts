@@ -277,6 +277,30 @@ describe("a call", () => {
     expect(audio.hungUp).toBe(true);
   });
 
+  it("waits for the rest when the caller hesitates, and answers it all as one turn", async () => {
+    const audio = createFakeCallAudio();
+    const model = createFakeConversation([text("Okej, vad är det för båt?"), text("Ta din tid.")]);
+    const result = await runCall({
+      audio,
+      stt: createFakeSpeechToText(
+        [
+          { text: "Eh, jag eh...", final: true },
+          { text: "Jag vill ha service på båten.", final: true },
+          { text: "Eh.", final: true },
+        ],
+        { delayMs: 20 },
+      ),
+      tts: createFakeTextToSpeech(),
+      agent: agent(model),
+      firstLine: firstLine(FIRM),
+      holdMs: 200,
+    });
+    // The hesitation is not answered on its own; the last "Eh." is, once nothing more comes.
+    expect(result.turns.map((t) => t.caller)).toEqual([
+      "Eh, jag eh... Jag vill ha service på båten.",
+      "Eh.",
+    ]);
+  });
   it("makes the next sentence while one is heard, with figures as words", async () => {
     const events: string[] = [];
     const fake = createFakeTextToSpeech({ delayMs: 20 });

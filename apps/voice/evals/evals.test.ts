@@ -35,9 +35,9 @@ const run = (id: string, agent: ModelTurn[], caller: string[]) =>
   });
 
 describe("the scenarios", () => {
-  it("are 33, each with its own id, and cover every kind of call in spec 8.6", () => {
-    expect(SCENARIOS).toHaveLength(33);
-    expect(new Set(SCENARIOS.map((s) => s.id)).size).toBe(33);
+  it("are 34, each with its own id, and cover every kind of call in spec 8.6", () => {
+    expect(SCENARIOS).toHaveLength(34);
+    expect(new Set(SCENARIOS.map((s) => s.id)).size).toBe(34);
     const categories = new Set(SCENARIOS.map((s) => s.category));
     for (const c of [
       "fara",

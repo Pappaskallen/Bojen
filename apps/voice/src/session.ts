@@ -7,6 +7,7 @@
  */
 import {
   p90,
+  soundsUnfinished,
   spokenText,
   splitSentences,
   type CallAudio,
@@ -30,6 +31,12 @@ export interface CallLog {
 const BARGE_IN_WORDS = 2;
 const BARGE_IN_INTERIMS = 2;
 
+/**
+ * How long to wait for the rest when the caller sounds unfinished ("Eh, jag eh..."), before
+ * answering what was said. The words are then answered together, as one turn.
+ */
+export const HESITATION_HOLD_MS = 2500;
+
 export async function runCall(input: {
   audio: CallAudio;
   stt: SpeechToText;
@@ -37,7 +44,9 @@ export async function runCall(input: {
   agent: CallAgent;
   firstLine: string;
   now?: () => number;
+  holdMs?: number;
 }): Promise<CallLog & { p90: number | null }> {
+  const holdMs = input.holdMs ?? HESITATION_HOLD_MS;
   const now = input.now ?? (() => performance.now());
   const log: CallLog = { latencies: [], turns: [] };
   type Turn = { controller: AbortController; done: Promise<void> };
@@ -182,6 +191,25 @@ export async function runCall(input: {
   const opening = new AbortController().signal;
   await say(prepare(input.firstLine, opening), opening);
 
+  /** Answers what the caller said, stopping the answer still being spoken. */
+  async function answer(words: string) {
+    if (current) {
+      current.controller.abort();
+      await current.done.catch(() => undefined);
+    }
+    const turn = startTurn(words);
+    current = turn;
+    // The next words are read while this turn is spoken; the call ends with the agent.
+    void turn.done.then(async () => {
+      if (input.agent.ended) await hangUp();
+    });
+  }
+
+  /** Words of a caller who sounds unfinished, waiting a moment for the rest. */
+  type Held = { words: string; timer: ReturnType<typeof setTimeout>; release: () => void };
+  let held: Held | null = null;
+  let waiting: Promise<void> = Promise.resolve();
+
   let interims = 0;
   for await (const t of input.stt.transcripts(input.audio.incoming)) {
     const words = t.text.trim();
@@ -195,17 +223,37 @@ export async function runCall(input: {
     }
     interims = 0;
     if (!words) continue;
-    if (current) {
-      current.controller.abort();
-      await current.done.catch(() => undefined);
+    const before: Held | null = held;
+    const said = before ? `${before.words} ${words}` : words;
+    if (before) {
+      clearTimeout(before.timer);
+      before.release();
     }
-    const turn = startTurn(words);
-    current = turn;
-    // The next words are read while this turn is spoken; the call ends with the agent.
-    void turn.done.then(async () => {
-      if (input.agent.ended) await hangUp();
-    });
+    held = null;
+    if (soundsUnfinished(said)) {
+      // The caller is talking: stop the answer now, and wait a moment for the rest.
+      current?.controller.abort();
+      waiting = new Promise<void>((resolve) => {
+        held = {
+          words: said,
+          release: resolve,
+          timer: setTimeout(() => {
+            held = null;
+            void answer(said).then(resolve);
+          }, holdMs),
+        };
+      });
+      continue;
+    }
+    await answer(said);
   }
+  // The line closed while waiting: answer what was said. Otherwise let a waiting answer start.
+  const unfinished = held as Held | null;
+  if (unfinished) {
+    clearTimeout(unfinished.timer);
+    unfinished.release();
+    await answer(unfinished.words);
+  } else await waiting;
   const last: Turn | null = current;
   if (last) await last.done.catch(() => undefined);
   if (input.agent.ended) await hangUp();

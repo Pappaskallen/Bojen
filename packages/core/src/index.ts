@@ -415,3 +415,4 @@ export {
 } from "./pricing/storage";
 export { forSpeech } from "./voice/pronounce";
 export { lengthFromModelName, type LengthFromName } from "./pricing/modelLength";
+export { soundsUnfinished } from "./voice/hesitation";

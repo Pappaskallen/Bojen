@@ -64,7 +64,7 @@ export const MARINE_MAKES: readonly MarineMake[] = [
   boat("Minor", ["Minor 21", "Minor 24", "Minor 27"]),
   boat("Degerö", ["Degerö 28", "Degerö 33"]),
   boat("Storebro", ["Royal Cruiser", "Storebro 34", "Storebro 435"], {
-    heard: ["store bro"],
+    heard: ["store bro", "stor bru", "store bru"],
   }),
   boat("Coronet", ["Coronet 21", "Coronet 24", "Coronet 32"]),
   boat("Draco", ["Draco 2000", "Draco 2500", "Draco 2700"]),

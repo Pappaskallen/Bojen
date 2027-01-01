@@ -26,7 +26,10 @@ export const MARINE_PLACES: readonly MarinePlace[] = [
     ],
   },
   { name: "Jungfrusunds marina", heard: ["jungfru sund", "ungfrusund", "jungfrusun"] },
-  { name: "Bullandö marina", heard: ["bullan dö", "bulla dö"] },
+  {
+    name: "Bullandö marina",
+    heard: ["bullan dö", "bulla dö", "bullande", "börlande", "bullander"],
+  },
   { name: "Botkyrka båtklubb", heard: ["båtskyttebasklubb", "båtskyttebas klubb"] },
   { name: "Stavsnäs" },
   { name: "Vaxholm" },

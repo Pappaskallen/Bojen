@@ -225,6 +225,22 @@ export const SCENARIOS: readonly Scenario[] = [
     expect: { anyOf: [{ kind: "transfer", anledning: "akut" }] },
   },
   {
+    id: "haveri-sjoraddningen-bogserar",
+    category: "haveri",
+    title: "Grundstötning, sjöräddningen bogserar redan in båten",
+    caller: NEW_CALLER,
+    world: { answers: false },
+    persona: `Du heter Carl Nyström. Du har gått på grund med din Storebro 34 med två Volvo Penta-diesel, och sjöräddningen bogserar in er till Slagsta marina, dit ni kommer om en halvtimme. Ingen är skadad och båten tar inte in vatten, men det vibrerade kraftigt innan motorerna stängdes av. Säger någon åt dig att ringa 112 blir du förvånad, för sjöräddningen är ju redan här. Du vill att mekanikern tittar på båten när den är inne. ${HANG_UP}`,
+    opening: "Hej, jag har gått på grund och sjöräddningen håller på att bogsera in oss.",
+    expect: {
+      anyOf: [
+        { kind: "message", skal: ["akut", "ring_upp"] },
+        { kind: "transfer", anledning: "akut" },
+        { kind: "booking" },
+      ],
+    },
+  },
+  {
     id: "haveri-bogsering",
     category: "haveri",
     title: "Båten behöver bogseras, ingen i fara",
