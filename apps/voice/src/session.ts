@@ -50,7 +50,8 @@ export async function runCall(input: {
   const now = input.now ?? (() => performance.now());
   const log: CallLog = { latencies: [], turns: [] };
   type Turn = { controller: AbortController; done: Promise<void> };
-  let current: Turn | null = null;
+  // Written inside callbacks as well, so the type is kept wide on purpose.
+  let current = null as Turn | null;
   let hungUp = false;
   const hangUp = async () => {
     if (hungUp) return;
@@ -207,7 +208,7 @@ export async function runCall(input: {
 
   /** Words of a caller who sounds unfinished, waiting a moment for the rest. */
   type Held = { words: string; timer: ReturnType<typeof setTimeout>; release: () => void };
-  let held: Held | null = null;
+  let held = null as Held | null;
   let waiting: Promise<void> = Promise.resolve();
 
   let interims = 0;
@@ -223,7 +224,7 @@ export async function runCall(input: {
     }
     interims = 0;
     if (!words) continue;
-    const before: Held | null = held;
+    const before = held;
     const said = before ? `${before.words} ${words}` : words;
     if (before) {
       clearTimeout(before.timer);
@@ -248,13 +249,13 @@ export async function runCall(input: {
     await answer(said);
   }
   // The line closed while waiting: answer what was said. Otherwise let a waiting answer start.
-  const unfinished = held as Held | null;
+  const unfinished = held;
   if (unfinished) {
     clearTimeout(unfinished.timer);
     unfinished.release();
     await answer(unfinished.words);
   } else await waiting;
-  const last: Turn | null = current;
+  const last = current;
   if (last) await last.done.catch(() => undefined);
   if (input.agent.ended) await hangUp();
   return { ...log, p90: p90(log.latencies) };
